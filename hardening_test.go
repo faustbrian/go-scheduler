@@ -63,7 +63,7 @@ func TestParserDifferentialForDocumentedUTCExpressions(t *testing.T) {
 		if (directErr != nil) != (schedulerErr != nil) {
 			t.Fatalf("parse disagreement for %q: direct=%v scheduler=%v", expression, directErr, schedulerErr)
 		}
-		if directErr == nil {
+		if directErr == nil && schedulerErr == nil {
 			got, _ := registry.Next(expression, after)
 			if want := direct.Next(after); !got.Equal(want) {
 				t.Fatalf("next disagreement for %q: %v != %v", expression, got, want)
@@ -79,7 +79,7 @@ func TestDSTFoldRunsBothPhysicalInstants(t *testing.T) {
 		"fold", "task", scheduler.Cron("30 3 * * *"),
 		scheduler.WithTimezone("Europe/Helsinki"),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	first, _ := registry.Next("fold", time.Date(2026, time.October, 24, 23, 31, 0, 0, time.UTC))
 	second, _ := registry.Next("fold", first)
 	if !first.Equal(time.Date(2026, time.October, 25, 0, 30, 0, 0, time.UTC)) {

@@ -3,6 +3,14 @@
 All notable changes are documented here. The format follows Keep a Changelog,
 and releases use Semantic Versioning.
 
+## Unreleased
+
+### Changed
+
+- Derive the distributed-singleton example's drain and post-drain tick
+  contexts from the caller context without its cancellation; behavior is
+  unchanged.
+
 ## 3.0.1 - 2026-11-15
 
 ### Security

@@ -86,7 +86,7 @@ func TestDispatcherReturnsCancellationAndQueueFailures(t *testing.T) {
 	t.Parallel()
 
 	backendError := errors.New("queue unavailable")
-	dispatcher, _ := schedulerqueue.New(&fakeQueue{err: backendError})
+	dispatcher := succeeded[*schedulerqueue.Dispatcher](t)(schedulerqueue.New(&fakeQueue{err: backendError}))
 	if err := dispatcher.Execute(context.Background(), scheduler.Context{}); !errors.Is(err, backendError) {
 		t.Fatalf("Execute() error = %v, want backend error", err)
 	}
@@ -110,7 +110,7 @@ func (value cancelingValue) MarshalJSON() ([]byte, error) {
 func TestDispatcherRejectsEncodingAndMidDispatchCancellation(t *testing.T) {
 	t.Parallel()
 
-	dispatcher, _ := schedulerqueue.New(&fakeQueue{})
+	dispatcher := succeeded[*schedulerqueue.Dispatcher](t)(schedulerqueue.New(&fakeQueue{}))
 	invalid := scheduler.Context{Schedule: scheduler.Schedule{Parameters: map[string]any{"bad": make(chan struct{})}}}
 	if err := dispatcher.Execute(context.Background(), invalid); err == nil {
 		t.Fatal("Execute(unencodable) error = nil")

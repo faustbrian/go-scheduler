@@ -171,7 +171,7 @@ func TestRunnerConditionsRejectFailAndPanic(t *testing.T) {
 			schedule := faultSchedule(t, scheduler.WithCondition(condition))
 			registry, _ := scheduler.Compile(schedule)
 			called := false
-			runner, _ := scheduler.NewRunner(registry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { called = true; return nil }), scheduler.WithOwner("owner"))
+			runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(registry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { called = true; return nil }), scheduler.WithOwner("owner")))
 			after, through := tickRange()
 			err := runner.Tick(context.Background(), after, through)
 			if name == "false" && err != nil {
@@ -205,7 +205,7 @@ func TestRunnerPropagatesLeaseAndExecutionFailures(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			registry, _ := scheduler.Compile(test.schedule)
-			runner, _ := scheduler.NewRunner(registry, test.leases, test.executor, scheduler.WithOwner("owner"))
+			runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(registry, test.leases, test.executor, scheduler.WithOwner("owner")))
 			after, through := tickRange()
 			if err := runner.Tick(context.Background(), after, through); !errors.Is(err, backend) {
 				t.Fatalf("Tick() error = %v", err)
@@ -315,7 +315,7 @@ func TestRunnerCancelsExecutionWhenTaskLeaseHeartbeatFails(t *testing.T) {
 		}},
 		heartbeatErr: want,
 	}
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		store,
 		executorFunc(func(ctx context.Context, _ scheduler.Context) error {
@@ -323,7 +323,7 @@ func TestRunnerCancelsExecutionWhenTaskLeaseHeartbeatFails(t *testing.T) {
 			return ctx.Err()
 		}),
 		scheduler.WithOwner("owner"),
-	)
+	))
 	after, through := tickRange()
 	if err := runner.Tick(context.Background(), after, through); !errors.Is(err, want) {
 		t.Fatalf("Tick() error = %v, want heartbeat failure", err)
@@ -351,7 +351,7 @@ func TestRunnerRenewsTaskLeaseDuringExecution(t *testing.T) {
 		}},
 		heartbeatDone: heartbeatDone,
 	}
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		store,
 		executorFunc(func(context.Context, scheduler.Context) error {
@@ -359,7 +359,7 @@ func TestRunnerRenewsTaskLeaseDuringExecution(t *testing.T) {
 			return nil
 		}),
 		scheduler.WithOwner("owner"),
-	)
+	))
 	after, through := tickRange()
 	if err := runner.Tick(context.Background(), after, through); err != nil {
 		t.Fatalf("Tick() error = %v", err)
@@ -425,7 +425,7 @@ func TestRunnerOverlapReplacementPaths(t *testing.T) {
 	}
 	for name, store := range tests {
 		t.Run(name, func(t *testing.T) {
-			runner, _ := scheduler.NewRunner(registry, store, executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner"))
+			runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(registry, store, executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner")))
 			after, through := tickRange()
 			if err := runner.Tick(context.Background(), after, through); err == nil {
 				t.Fatal("Tick() error = nil")
@@ -437,7 +437,7 @@ func TestRunnerOverlapReplacementPaths(t *testing.T) {
 		inspectLease:  lease.Lease{FencingToken: 1},
 		replaceLease:  lease.Lease{Key: "task", Owner: "owner", FencingToken: 2},
 	}
-	runner, _ := scheduler.NewRunner(registry, store, executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner"))
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(registry, store, executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner")))
 	after, through := tickRange()
 	if err := runner.Tick(context.Background(), after, through); err != nil {
 		t.Fatalf("Tick(replace) error = %v", err)
@@ -525,7 +525,7 @@ func TestRunnerOptionsEmptyLoopAndInvalidTick(t *testing.T) {
 	if _, err := scheduler.NewRunner(registry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner"), scheduler.WithPauseSource(nil)); !errors.Is(err, scheduler.ErrInvalidRunner) {
 		t.Fatalf("NewRunner(pause source) error = %v", err)
 	}
-	runner, _ := scheduler.NewRunner(registry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner"))
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(registry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner")))
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if err := runner.Run(ctx); !errors.Is(err, context.Canceled) {
@@ -533,7 +533,7 @@ func TestRunnerOptionsEmptyLoopAndInvalidTick(t *testing.T) {
 	}
 	disabled := faultSchedule(t, scheduler.WithEnabled(false))
 	disabledRegistry, _ := scheduler.Compile(disabled)
-	disabledRunner, _ := scheduler.NewRunner(disabledRegistry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner"))
+	disabledRunner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(disabledRegistry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner")))
 	if err := disabledRunner.Run(ctx); !errors.Is(err, context.Canceled) {
 		t.Fatalf("Run(disabled) error = %v", err)
 	}
@@ -544,16 +544,16 @@ func TestRunnerOptionsEmptyLoopAndInvalidTick(t *testing.T) {
 	invalid := faultSchedule(t)
 	invalid.MissedRunPolicy = scheduler.MissedRunPolicy(255)
 	invalidRegistry, _ := scheduler.Compile(invalid)
-	invalidRunner, _ := scheduler.NewRunner(invalidRegistry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner"))
+	invalidRunner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(invalidRegistry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }), scheduler.WithOwner("owner")))
 	after, through := tickRange()
 	if err := invalidRunner.Tick(context.Background(), after, through); !errors.Is(err, scheduler.ErrInvalidMissedRuns) {
 		t.Fatalf("Tick(invalid) error = %v", err)
 	}
 	clock := &sequenceClock{times: []time.Time{after, through.Add(time.Minute), through.Add(time.Minute)}}
-	runInvalid, _ := scheduler.NewRunner(
+	runInvalid := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		invalidRegistry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }),
 		scheduler.WithOwner("owner"), scheduler.WithClock(clock),
-	)
+	))
 	if err := runInvalid.Run(context.Background()); !errors.Is(err, scheduler.ErrInvalidMissedRuns) {
 		t.Fatalf("Run(invalid) error = %v", err)
 	}
@@ -640,11 +640,11 @@ func TestRunnerContainsObserverAndHookPanics(t *testing.T) {
 
 	schedule := faultSchedule(t, scheduler.WithHooks(scheduler.Hooks{Before: func(scheduler.Event) { panic("hook") }}))
 	registry, _ := scheduler.Compile(schedule)
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry, memory.New(), executorFunc(func(context.Context, scheduler.Context) error { return nil }),
 		scheduler.WithOwner("owner"), scheduler.WithObserver(nil),
 		scheduler.WithObserver(scheduler.ObserverFunc(func(scheduler.Event) { panic("observer") })),
-	)
+	))
 	after, through := tickRange()
 	if err := runner.Tick(context.Background(), after, through); err != nil {
 		t.Fatalf("Tick() error = %v", err)

@@ -130,7 +130,7 @@ func TestStoreValidatesConfigurationAndInputs(t *testing.T) {
 			t.Fatalf("newStore(prefix %q) error = %v", prefix, err)
 		}
 	}
-	store, _ := newStore(&fakeExecutor{}, "scheduler")
+	store := succeeded[*Store](t)(newStore(&fakeExecutor{}, "scheduler"))
 	if _, err := store.Acquire(context.Background(), "", "owner", time.Minute, time.Time{}); !errors.Is(err, lease.ErrInvalid) {
 		t.Fatalf("Acquire(empty key) error = %v", err)
 	}
@@ -159,7 +159,7 @@ func TestStoreCapabilitiesAndCheck(t *testing.T) {
 	t.Parallel()
 
 	checkErr := errors.New("unsafe backend")
-	store, _ := newStore(&fakeExecutor{check: checkErr}, "scheduler")
+	store := succeeded[*Store](t)(newStore(&fakeExecutor{check: checkErr}, "scheduler"))
 	if !errors.Is(store.Check(context.Background()), checkErr) {
 		t.Fatal("Check() did not return backend error")
 	}

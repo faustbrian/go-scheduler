@@ -41,8 +41,8 @@ func TestRunnersDispatchAnOccurrenceOnce(t *testing.T) {
 		owners = append(owners, scheduled.Owner)
 		return nil
 	})
-	one, _ := scheduler.NewRunner(registry, leases, executor, scheduler.WithOwner("replica-a"))
-	two, _ := scheduler.NewRunner(registry, leases, executor, scheduler.WithOwner("replica-b"))
+	one := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(registry, leases, executor, scheduler.WithOwner("replica-a")))
+	two := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(registry, leases, executor, scheduler.WithOwner("replica-b")))
 	from := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	through := from.Add(time.Minute)
 
@@ -81,8 +81,8 @@ func TestRollingVersionReplicasDispatchSharedOccurrenceOnce(t *testing.T) {
 		mu.Unlock()
 		return nil
 	})
-	oneRunner, _ := scheduler.NewRunner(oneRegistry, leasing, executor, scheduler.WithOwner("old"))
-	twoRunner, _ := scheduler.NewRunner(twoRegistry, leasing, executor, scheduler.WithOwner("new"))
+	oneRunner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(oneRegistry, leasing, executor, scheduler.WithOwner("old")))
+	twoRunner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(twoRegistry, leasing, executor, scheduler.WithOwner("new")))
 	through := time.Date(2026, time.January, 2, 0, 0, 0, 0, time.UTC)
 	after := through.Add(-24 * time.Hour)
 	if err := oneRunner.Tick(context.Background(), after, through); err != nil {
@@ -116,13 +116,13 @@ func TestRunnerSkipsActiveOverlapAndEmitsEvents(t *testing.T) {
 	}
 	called := false
 	var events []scheduler.Event
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		leases,
 		executorFunc(func(context.Context, scheduler.Context) error { called = true; return nil }),
 		scheduler.WithOwner("replica-a"),
 		scheduler.WithObserver(scheduler.ObserverFunc(func(event scheduler.Event) { events = append(events, event) })),
-	)
+	))
 
 	if err := runner.Tick(context.Background(), now.Add(-time.Minute), now); err != nil {
 		t.Fatalf("Tick() error = %v", err)
@@ -149,13 +149,13 @@ func TestRunnerContainsPanicsAndClassifiesFailure(t *testing.T) {
 	)
 	registry, _ := scheduler.Compile(schedule)
 	var events []scheduler.Event
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(context.Context, scheduler.Context) error { panic("boom") }),
 		scheduler.WithOwner("replica-a"),
 		scheduler.WithObserver(scheduler.ObserverFunc(func(event scheduler.Event) { events = append(events, event) })),
-	)
+	))
 	now := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 
 	err := runner.Tick(context.Background(), now.Add(-time.Minute), now)
@@ -185,13 +185,13 @@ func TestRunnerAppliesConditionsEnvironmentAndMaintenance(t *testing.T) {
 	)
 	registry, _ := scheduler.Compile(schedule)
 	called := false
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(context.Context, scheduler.Context) error { called = true; return nil }),
 		scheduler.WithOwner("replica-a"),
 		scheduler.WithEnvironment("staging"),
-	)
+	))
 	now := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 	if err := runner.Tick(context.Background(), now.Add(-time.Minute), now); err != nil {
 		t.Fatalf("Tick() error = %v", err)
@@ -200,14 +200,14 @@ func TestRunnerAppliesConditionsEnvironmentAndMaintenance(t *testing.T) {
 		t.Fatal("executor called outside configured environment")
 	}
 
-	maintenance, _ := scheduler.NewRunner(
+	maintenance := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(context.Context, scheduler.Context) error { called = true; return nil }),
 		scheduler.WithOwner("replica-b"),
 		scheduler.WithEnvironment("production"),
 		scheduler.WithMaintenanceMode(true),
-	)
+	))
 	if err := maintenance.Tick(context.Background(), now.Add(-time.Minute), now); err != nil {
 		t.Fatalf("Tick() error = %v", err)
 	}
@@ -225,12 +225,12 @@ func TestRunnerAppliesSkipCondition(t *testing.T) {
 	)
 	registry, _ := scheduler.Compile(schedule)
 	called := false
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(context.Context, scheduler.Context) error { called = true; return nil }),
 		scheduler.WithOwner("replica-a"),
-	)
+	))
 	now := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 	if err := runner.Tick(context.Background(), now.Add(-time.Minute), now); err != nil {
 		t.Fatalf("Tick() error = %v", err)
@@ -410,7 +410,7 @@ func TestRunnerTimeoutCancelsExecution(t *testing.T) {
 		scheduler.WithRunTimeout(10*time.Millisecond),
 	)
 	registry, _ := scheduler.Compile(schedule)
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(ctx context.Context, _ scheduler.Context) error {
@@ -418,7 +418,7 @@ func TestRunnerTimeoutCancelsExecution(t *testing.T) {
 			return ctx.Err()
 		}),
 		scheduler.WithOwner("replica-a"),
-	)
+	))
 	now := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 
 	err := runner.Tick(context.Background(), now.Add(-time.Minute), now)
@@ -440,7 +440,7 @@ func TestRunnerReturnsWhenExecutorIgnoresCancellation(t *testing.T) {
 	registry, _ := scheduler.Compile(schedule)
 	started := make(chan struct{})
 	release := make(chan struct{})
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(context.Context, scheduler.Context) error {
@@ -449,7 +449,7 @@ func TestRunnerReturnsWhenExecutorIgnoresCancellation(t *testing.T) {
 			return nil
 		}),
 		scheduler.WithOwner("replica-a"),
-	)
+	))
 	now := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 	done := make(chan error, 1)
 	go func() { done <- runner.Tick(context.Background(), now.Add(-time.Minute), now) }()
@@ -538,7 +538,7 @@ func TestRunnerRunWaitsForExactNextOccurrence(t *testing.T) {
 	schedule, _ := scheduler.NewSchedule("minute", "task.minute", scheduler.EveryMinute())
 	registry, _ := scheduler.Compile(schedule)
 	dispatched := make(chan scheduler.Context, 1)
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(_ context.Context, scheduled scheduler.Context) error {
@@ -547,7 +547,7 @@ func TestRunnerRunWaitsForExactNextOccurrence(t *testing.T) {
 		}),
 		scheduler.WithOwner("replica-a"),
 		scheduler.WithClock(clock),
-	)
+	))
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() { done <- runner.Run(ctx) }()
@@ -590,7 +590,7 @@ func TestRunnerDrainStopsNewTicksAndBoundsWaiting(t *testing.T) {
 	registry, _ := scheduler.Compile(schedule)
 	started := make(chan struct{})
 	release := make(chan struct{})
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(context.Context, scheduler.Context) error {
@@ -599,7 +599,7 @@ func TestRunnerDrainStopsNewTicksAndBoundsWaiting(t *testing.T) {
 			return nil
 		}),
 		scheduler.WithOwner("replica-a"),
-	)
+	))
 	now := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 	tickDone := make(chan error, 1)
 	go func() { tickDone <- runner.Tick(context.Background(), now.Add(-time.Minute), now) }()
@@ -637,12 +637,12 @@ func TestScheduleHooksReceiveEveryLifecycleEvent(t *testing.T) {
 		}),
 	)
 	registry, _ := scheduler.Compile(schedule)
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		memory.New(),
 		executorFunc(func(context.Context, scheduler.Context) error { return nil }),
 		scheduler.WithOwner("replica-a"),
-	)
+	))
 	now := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 	if err := runner.Tick(context.Background(), now.Add(-time.Minute), now); err != nil {
 		t.Fatalf("Tick() error = %v", err)
@@ -824,7 +824,7 @@ func TestTimedOutTaskRetainsOverlapLeaseUntilItReturns(t *testing.T) {
 	leasing := memory.New()
 	release := make(chan struct{})
 	started := make(chan struct{})
-	first, _ := scheduler.NewRunner(
+	first := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		leasing,
 		executorFunc(func(context.Context, scheduler.Context) error {
@@ -833,7 +833,7 @@ func TestTimedOutTaskRetainsOverlapLeaseUntilItReturns(t *testing.T) {
 			return nil
 		}),
 		scheduler.WithOwner("replica-a"),
-	)
+	))
 	secondCalled := false
 	secondSchedule, err := scheduler.NewSchedule(
 		"timed-out-overlap",
@@ -850,7 +850,7 @@ func TestTimedOutTaskRetainsOverlapLeaseUntilItReturns(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Compile(second runner) error = %v", err)
 	}
-	second, _ := scheduler.NewRunner(
+	second := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		secondRegistry,
 		leasing,
 		executorFunc(func(context.Context, scheduler.Context) error {
@@ -858,7 +858,7 @@ func TestTimedOutTaskRetainsOverlapLeaseUntilItReturns(t *testing.T) {
 			return nil
 		}),
 		scheduler.WithOwner("replica-b"),
-	)
+	))
 	now := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 	done := make(chan error, 1)
 	go func() { done <- first.Tick(context.Background(), now.Add(-time.Minute), now) }()

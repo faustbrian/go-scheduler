@@ -89,7 +89,7 @@ func TestAMutationSensitiveIterationAndHeartbeatContracts(t *testing.T) {
 		WithEnabled(false),
 	)
 	enabled, _ := NewSchedule("b-enabled", "task", EveryMinute())
-	registry, _ := Compile(disabled, enabled)
+	registry := succeeded[*Registry](t)(Compile(disabled, enabled))
 	runner := &Runner{registry: registry}
 	next, ok := runner.next(after)
 	if !ok || !next.Equal(after.Add(time.Minute)) {
@@ -104,7 +104,7 @@ func TestAMutationSensitiveIterationAndHeartbeatContracts(t *testing.T) {
 	valid.WithoutOverlapping = true
 	valid.OverlapPolicy = OverlapSkip
 	valid.LeaseTTL = time.Minute
-	registry, _ = Compile(invalid, valid)
+	registry = succeeded[*Registry](t)(Compile(invalid, valid))
 	executions := 0
 	runner, err := NewRunner(
 		registry,
@@ -277,7 +277,7 @@ func TestAMutationSensitiveRegistryBoundaries(t *testing.T) {
 		EveryMinute(),
 		WithEnabled(false),
 	)
-	registry, _ := Compile(disabled)
+	registry := succeeded[*Registry](t)(Compile(disabled))
 	occurrences, err := registry.Due(
 		"disabled",
 		through.Add(-time.Minute),
@@ -293,7 +293,7 @@ func TestAMutationSensitiveRegistryBoundaries(t *testing.T) {
 		EveryMinute(),
 		WithMissedRuns(MissedRunOnce, 0),
 	)
-	registry, _ = Compile(once)
+	registry = succeeded[*Registry](t)(Compile(once))
 	occurrences, err = registry.Due(
 		"once",
 		through.Add(-3*time.Minute),
@@ -483,4 +483,16 @@ func TestManagedConditionAndCallbackReturnOnContextCancellation(t *testing.T) {
 	}
 	close(releaseCallback)
 	runner.callbacks.Wait()
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
 }

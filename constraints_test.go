@@ -107,7 +107,7 @@ func TestBetweenIncludesItsEndMinute(t *testing.T) {
 	schedule, _ := scheduler.NewSchedule(
 		"end", "task", scheduler.Hourly(), scheduler.WithBetween("7:00", "22:00"),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	after := time.Date(2026, time.January, 1, 21, 0, 0, 0, time.UTC)
 	want := time.Date(2026, time.January, 1, 22, 0, 0, 0, time.UTC)
 	got, err := registry.Next("end", after)
@@ -122,7 +122,7 @@ func TestSubMinuteConstraintAdvancesToExactNextAllowedMinute(t *testing.T) {
 	schedule, _ := scheduler.NewSchedule(
 		"seconds", "task", scheduler.EverySecond(), scheduler.WithBetween("0:01", "0:01"),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	after := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	want := after.Add(time.Minute)
 	got, err := registry.Next("seconds", after)

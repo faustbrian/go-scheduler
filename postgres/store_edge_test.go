@@ -93,7 +93,7 @@ func TestHeartbeatMapsMissingStaleAndBackendStates(t *testing.T) {
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			store, _ := newStore(&fakeDatabase{rows: test.rows})
+			store := succeeded[*Store](t)(newStore(&fakeDatabase{rows: test.rows}))
 			_, err := store.Heartbeat(context.Background(), owned, time.Minute, time.Time{})
 			if test.want.Error() == "backend" {
 				if err == nil || err.Error() != "backend" {
@@ -109,7 +109,7 @@ func TestHeartbeatMapsMissingStaleAndBackendStates(t *testing.T) {
 func TestStoreRejectsInvalidAndCanceledMutations(t *testing.T) {
 	t.Parallel()
 
-	store, _ := newStore(&fakeDatabase{})
+	store := succeeded[*Store](t)(newStore(&fakeDatabase{}))
 	invalid := lease.Lease{Key: "key", Owner: "owner"}
 	if _, err := store.Heartbeat(context.Background(), invalid, time.Minute, time.Time{}); !errors.Is(err, lease.ErrInvalid) {
 		t.Fatalf("Heartbeat(zero token) error = %v", err)
@@ -176,12 +176,12 @@ func TestStorePropagatesRowsAndMutationCorruption(t *testing.T) {
 	t.Parallel()
 
 	backend := errors.New("backend")
-	store, _ := newStore(&fakeDatabase{rows: []pgx.Row{
+	store := succeeded[*Store](t)(newStore(&fakeDatabase{rows: []pgx.Row{
 		fakeRow{err: backend},
 		fakeRow{values: []any{"key", "owner", int64(0), time.Now(), time.Now()}},
 		fakeRow{err: backend},
 		fakeRow{values: []any{"unknown"}},
-	}})
+	}}))
 	if _, err := store.Inspect(context.Background(), "key"); !errors.Is(err, backend) {
 		t.Fatalf("Inspect(backend) error = %v", err)
 	}

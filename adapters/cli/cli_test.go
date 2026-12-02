@@ -22,7 +22,7 @@ func TestCLIInspectionCommands(t *testing.T) {
 		scheduler.WithFridays(), scheduler.WithBetween("0:00", "17:00"),
 		scheduler.WithoutOverlapping(10), scheduler.OnOneServer(), scheduler.RunInBackground(),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	store := memory.New()
 	tests := []struct {
 		args []string
@@ -51,7 +51,7 @@ func TestCLIListShowsEmptyMutexTTLsWhenDisabled(t *testing.T) {
 	t.Parallel()
 
 	schedule, _ := scheduler.NewSchedule("plain", "task", scheduler.Daily())
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	var stdout, stderr bytes.Buffer
 	code := schedulercli.Run(context.Background(), []string{"list"}, &stdout, &stderr, registry, memory.New())
 	if code != 0 || !strings.Contains(stdout.String(), `"one_server_ttl":""`) ||
@@ -66,7 +66,7 @@ func TestCLIRecoversLeaseAndReportsInvalidInput(t *testing.T) {
 	store := memory.New()
 	now := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	owned, _ := store.Acquire(context.Background(), "task:report", "owner", time.Minute, now)
-	registry, _ := scheduler.Compile()
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile())
 	var stdout, stderr bytes.Buffer
 	code := schedulercli.Run(
 		context.Background(),
@@ -101,7 +101,7 @@ func TestCLIClearsConfiguredOverlapLocks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewSchedule() error = %v", err)
 	}
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	store := memory.New()
 	now := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	key := "task:" + schedule.CoordinationID
@@ -125,7 +125,7 @@ func TestCLIClearsConfiguredOverlapLocks(t *testing.T) {
 func TestCLIRejectsMissingDependencies(t *testing.T) {
 	t.Parallel()
 
-	registry, _ := scheduler.Compile()
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile())
 	store := memory.New()
 	stdout := &bytes.Buffer{}
 	stderr := &bytes.Buffer{}
@@ -153,7 +153,7 @@ func TestCLITestReportsFalseOutsideABoundary(t *testing.T) {
 	t.Parallel()
 
 	schedule, _ := scheduler.NewSchedule("report", "task", scheduler.Daily())
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	var stdout, stderr bytes.Buffer
 	code := schedulercli.Run(
 		context.Background(),

@@ -51,7 +51,7 @@ func (*clearCacheStore) Capabilities() lease.Capabilities { return lease.Capabil
 func TestRegistryMissingDisabledAndEmptyRanges(t *testing.T) {
 	t.Parallel()
 
-	registry, _ := scheduler.Compile()
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile())
 	if _, err := registry.Next("missing", time.Now()); !errors.Is(err, scheduler.ErrScheduleNotFound) {
 		t.Fatalf("Next(missing) error = %v", err)
 	}
@@ -59,7 +59,7 @@ func TestRegistryMissingDisabledAndEmptyRanges(t *testing.T) {
 		t.Fatalf("Due(missing) error = %v", err)
 	}
 	disabled, _ := scheduler.NewSchedule("disabled", "task", scheduler.Daily(), scheduler.WithEnabled(false))
-	registry, _ = scheduler.Compile(disabled)
+	registry = succeeded[*scheduler.Registry](t)(scheduler.Compile(disabled))
 	now := time.Now()
 	for _, through := range []time.Time{now, now.Add(-time.Second), now.Add(time.Hour)} {
 		occurrences, err := registry.Due("disabled", now, through)
@@ -87,7 +87,7 @@ func TestDueHonorsBoundsAndRejectsInvalidPolicy(t *testing.T) {
 		scheduler.WithMissedRuns(scheduler.MissedRunCatchUp, 10),
 		scheduler.WithDateBounds(from.Add(2*time.Minute), from.Add(3*time.Minute)),
 	)
-	registry, _ := scheduler.Compile(bounded)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(bounded))
 	occurrences, err := registry.Due("bounded", from, from.Add(5*time.Minute))
 	if err != nil || len(occurrences) != 2 {
 		t.Fatalf("Due(bounded) = %v, %v", occurrences, err)
@@ -96,7 +96,7 @@ func TestDueHonorsBoundsAndRejectsInvalidPolicy(t *testing.T) {
 	invalid := bounded
 	invalid.Name = "invalid"
 	invalid.MissedRunPolicy = scheduler.MissedRunPolicy(255)
-	registry, _ = scheduler.Compile(invalid)
+	registry = succeeded[*scheduler.Registry](t)(scheduler.Compile(invalid))
 	if _, err := registry.Due("invalid", from, from.Add(time.Minute)); !errors.Is(err, scheduler.ErrInvalidMissedRuns) {
 		t.Fatalf("Due(invalid policy) error = %v", err)
 	}
@@ -110,7 +110,7 @@ func TestDueRejectsUnboundedDowntimeScan(t *testing.T) {
 		"catch-up", "task", scheduler.EveryMinute(),
 		scheduler.WithMissedRuns(scheduler.MissedRunCatchUp, 1),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	_, err := registry.Due("catch-up", from, from.Add(10_001*time.Minute))
 	if !errors.Is(err, scheduler.ErrOccurrenceLimit) {
 		t.Fatalf("Due(long downtime) error = %v", err)
@@ -125,7 +125,7 @@ func TestSkipPolicyHonorsDateBounds(t *testing.T) {
 		"future", "task", scheduler.EveryMinute(),
 		scheduler.WithDateBounds(through.Add(time.Minute), time.Time{}),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	occurrences, err := registry.Due("future", through.Add(-time.Minute), through)
 	if err != nil || len(occurrences) != 0 {
 		t.Fatalf("Due(future) = %v, %v", occurrences, err)
@@ -139,7 +139,7 @@ func TestClearCacheHandlesEmptyMissingAndInvalidStores(t *testing.T) {
 	overlap, _ := scheduler.NewSchedule(
 		"z-overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlapping(),
 	)
-	registry, _ := scheduler.Compile(plain, overlap)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(plain, overlap))
 	store := memory.New()
 	if cleared, err := registry.ClearCache(context.Background(), store); err != nil || cleared != 0 {
 		t.Fatalf("ClearCache(empty) = %d, %v", cleared, err)
@@ -170,7 +170,7 @@ func TestClearCacheReportsLeaseBackendFailures(t *testing.T) {
 	second, _ := scheduler.NewSchedule(
 		"b-overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlapping(),
 	)
-	registry, _ := scheduler.Compile(first, second)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(first, second))
 	backend := errors.New("backend")
 	for name, store := range map[string]*clearCacheStore{
 		"missing then present": {inspectResults: []struct {
@@ -195,5 +195,17 @@ func TestClearCacheReportsLeaseBackendFailures(t *testing.T) {
 				t.Fatalf("ClearCache() = %d, %v", cleared, err)
 			}
 		})
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

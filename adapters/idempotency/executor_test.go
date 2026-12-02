@@ -111,7 +111,7 @@ func TestExecutorReleasesFailedDispatchForRetry(t *testing.T) {
 	})
 	dispatchError := errors.New("queue unavailable")
 	called := 0
-	executor, _ := scheduleridempotency.New(
+	executor := succeeded[*scheduleridempotency.Executor](t)(scheduleridempotency.New(
 		store,
 		executorFunc(func(context.Context, scheduler.Context) error {
 			called++
@@ -121,7 +121,7 @@ func TestExecutorReleasesFailedDispatchForRetry(t *testing.T) {
 			return nil
 		}),
 		scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute},
-	)
+	))
 	schedule, _ := scheduler.NewSchedule("report", "reports.generate", scheduler.Daily())
 	scheduled := scheduler.Context{Schedule: schedule, IdempotencyKey: "occurrence-1"}
 
@@ -177,7 +177,7 @@ func TestExecutorHandlesCancellationIdentityAndStoreFailure(t *testing.T) {
 	backend := errors.New("backend")
 	store := &stubStore{acquireErr: backend}
 	inner := executorFunc(func(context.Context, scheduler.Context) error { return nil })
-	executor, _ := scheduleridempotency.New(store, inner, scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute})
+	executor := succeeded[*scheduleridempotency.Executor](t)(scheduleridempotency.New(store, inner, scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute}))
 	valid := scheduler.Context{Schedule: scheduler.Schedule{Task: "task"}, IdempotencyKey: "key"}
 	if err := executor.Execute(context.Background(), valid); !errors.Is(err, backend) {
 		t.Fatalf("Execute(store failure) error = %v", err)
@@ -197,10 +197,10 @@ func TestExecutorHandlesCancellationIdentityAndStoreFailure(t *testing.T) {
 	if err := executor.Execute(ctx, valid); !errors.Is(err, context.Canceled) {
 		t.Fatalf("Execute(canceled) error = %v", err)
 	}
-	longTenantExecutor, _ := scheduleridempotency.New(
+	longTenantExecutor := succeeded[*scheduleridempotency.Executor](t)(scheduleridempotency.New(
 		&stubStore{}, inner,
 		scheduleridempotency.Options{Tenant: string(make([]byte, goidempotency.MaxKeyPartBytes+1)), Lease: time.Minute},
-	)
+	))
 	if err := longTenantExecutor.Execute(context.Background(), valid); err == nil {
 		t.Fatal("Execute(long tenant) error = nil")
 	}
@@ -212,7 +212,7 @@ func TestExecutorClassifiesAcquisitionOutcomes(t *testing.T) {
 	inner := executorFunc(func(context.Context, scheduler.Context) error { t.Fatal("inner called"); return nil })
 	for _, outcome := range []goidempotency.Outcome{goidempotency.OutcomeReplayed, goidempotency.OutcomeInProgress} {
 		store := &stubStore{acquireResult: goidempotency.AcquireResult{Outcome: outcome}}
-		executor, _ := scheduleridempotency.New(store, inner, scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute})
+		executor := succeeded[*scheduleridempotency.Executor](t)(scheduleridempotency.New(store, inner, scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute}))
 		if err := executor.Execute(context.Background(), scheduler.Context{Schedule: scheduler.Schedule{Task: "task"}, IdempotencyKey: "key"}); err != nil {
 			t.Fatalf("Execute(%s) error = %v", outcome, err)
 		}
@@ -224,7 +224,7 @@ func TestExecutorClassifiesAcquisitionOutcomes(t *testing.T) {
 		goidempotency.Outcome("unknown"),
 	} {
 		store := &stubStore{acquireResult: goidempotency.AcquireResult{Outcome: outcome}}
-		executor, _ := scheduleridempotency.New(store, inner, scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute})
+		executor := succeeded[*scheduleridempotency.Executor](t)(scheduleridempotency.New(store, inner, scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute}))
 		if err := executor.Execute(context.Background(), scheduler.Context{Schedule: scheduler.Schedule{Task: "task"}, IdempotencyKey: "key"}); !errors.Is(err, scheduleridempotency.ErrOccurrenceConflict) {
 			t.Fatalf("Execute(%s) error = %v", outcome, err)
 		}
@@ -242,11 +242,11 @@ func TestExecutorPropagatesReleaseAndCompletionFailures(t *testing.T) {
 	dispatchErr := errors.New("dispatch")
 	releaseErr := errors.New("release")
 	store := &stubStore{acquireResult: acquired, releaseErr: releaseErr}
-	executor, _ := scheduleridempotency.New(
+	executor := succeeded[*scheduleridempotency.Executor](t)(scheduleridempotency.New(
 		store,
 		executorFunc(func(context.Context, scheduler.Context) error { return dispatchErr }),
 		scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute},
-	)
+	))
 	scheduled := scheduler.Context{Schedule: scheduler.Schedule{Task: "task"}, IdempotencyKey: "key"}
 	if err := executor.Execute(context.Background(), scheduled); !errors.Is(err, dispatchErr) || !errors.Is(err, releaseErr) {
 		t.Fatalf("Execute(release failure) error = %v", err)
@@ -254,11 +254,11 @@ func TestExecutorPropagatesReleaseAndCompletionFailures(t *testing.T) {
 
 	completeErr := errors.New("complete")
 	store = &stubStore{acquireResult: acquired, completeErr: completeErr}
-	executor, _ = scheduleridempotency.New(
+	executor = succeeded[*scheduleridempotency.Executor](t)(scheduleridempotency.New(
 		store,
 		executorFunc(func(context.Context, scheduler.Context) error { return nil }),
 		scheduleridempotency.Options{Tenant: "acme", Lease: time.Minute},
-	)
+	))
 	if err := executor.Execute(context.Background(), scheduled); !errors.Is(err, completeErr) {
 		t.Fatalf("Execute(complete failure) error = %v", err)
 	}
@@ -370,4 +370,16 @@ func (store *stubStore) Release(context.Context, goidempotency.Ownership) (goide
 }
 func (*stubStore) Expire(context.Context, goidempotency.Key) (goidempotency.Record, error) {
 	return goidempotency.Record{}, nil
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
 }

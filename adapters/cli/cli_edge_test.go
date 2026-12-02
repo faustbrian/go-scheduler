@@ -34,7 +34,7 @@ func TestCLIUsageAndRuntimeFailures(t *testing.T) {
 	t.Parallel()
 
 	schedule, _ := scheduler.NewSchedule("report", "task", scheduler.Daily())
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	store := memory.New()
 	tests := []struct {
 		args []string
@@ -76,7 +76,7 @@ func TestCLIUsageAndRuntimeFailures(t *testing.T) {
 func TestCLIReportsRecoveryAndWriterFailures(t *testing.T) {
 	t.Parallel()
 
-	registry, _ := scheduler.Compile()
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile())
 	backend := errors.New("backend")
 	var stderr bytes.Buffer
 	code := schedulercli.Run(
@@ -89,7 +89,7 @@ func TestCLIReportsRecoveryAndWriterFailures(t *testing.T) {
 	overlap, _ := scheduler.NewSchedule(
 		"overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlapping(),
 	)
-	overlapRegistry, _ := scheduler.Compile(overlap)
+	overlapRegistry := succeeded[*scheduler.Registry](t)(scheduler.Compile(overlap))
 	stderr.Reset()
 	code = schedulercli.Run(
 		context.Background(), []string{"clear-cache"},
@@ -100,5 +100,17 @@ func TestCLIReportsRecoveryAndWriterFailures(t *testing.T) {
 	}
 	if code := schedulercli.Run(context.Background(), []string{"list"}, errorWriter{}, &bytes.Buffer{}, registry, memory.New()); code != 1 {
 		t.Fatalf("Run(writer failure) = %d", code)
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

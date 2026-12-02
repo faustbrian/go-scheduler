@@ -31,8 +31,8 @@ func TestHandlerMapsScheduleAndTimeErrors(t *testing.T) {
 	t.Parallel()
 
 	schedule, _ := scheduler.NewSchedule("report", "task", scheduler.Daily())
-	registry, _ := scheduler.Compile(schedule)
-	handler, _ := schedulerhttp.New(registry, &errorStore{})
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
+	handler := succeeded[*schedulerhttp.Handler](t)(schedulerhttp.New(registry, &errorStore{}))
 	tests := []struct {
 		path string
 		want int
@@ -49,7 +49,7 @@ func TestHandlerMapsScheduleAndTimeErrors(t *testing.T) {
 	}
 	for _, test := range tests {
 		response := httptest.NewRecorder()
-		handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, test.path, nil))
+		handler.ServeHTTP(response, httptest.NewRequestWithContext(context.Background(), http.MethodGet, test.path, nil))
 		if response.Code != test.want {
 			t.Fatalf("GET %s = %d, want %d", test.path, response.Code, test.want)
 		}
@@ -58,9 +58,9 @@ func TestHandlerMapsScheduleAndTimeErrors(t *testing.T) {
 	invalid := schedule
 	invalid.MissedRunPolicy = scheduler.MissedRunPolicy(255)
 	invalidRegistry, _ := scheduler.Compile(invalid)
-	invalidHandler, _ := schedulerhttp.New(invalidRegistry, &errorStore{})
+	invalidHandler := succeeded[*schedulerhttp.Handler](t)(schedulerhttp.New(invalidRegistry, &errorStore{}))
 	response := httptest.NewRecorder()
-	invalidHandler.ServeHTTP(response, httptest.NewRequest(
+	invalidHandler.ServeHTTP(response, httptest.NewRequestWithContext(context.Background(),
 		http.MethodGet,
 		"/v1/schedules/report/due?after=2026-01-01T00:00:00Z&through=2026-01-02T00:00:00Z",
 		nil,
@@ -73,7 +73,7 @@ func TestHandlerMapsScheduleAndTimeErrors(t *testing.T) {
 func TestHandlerMapsRecoveryErrorsAndMalformedBodies(t *testing.T) {
 	t.Parallel()
 
-	registry, _ := scheduler.Compile()
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile())
 	tests := []struct {
 		err  error
 		want int
@@ -83,9 +83,9 @@ func TestHandlerMapsRecoveryErrorsAndMalformedBodies(t *testing.T) {
 		{errors.New("backend"), http.StatusServiceUnavailable},
 	}
 	for _, test := range tests {
-		handler, _ := schedulerhttp.New(registry, &errorStore{recoverErr: test.err})
+		handler := succeeded[*schedulerhttp.Handler](t)(schedulerhttp.New(registry, &errorStore{recoverErr: test.err}))
 		response := httptest.NewRecorder()
-		handler.ServeHTTP(response, httptest.NewRequest(
+		handler.ServeHTTP(response, httptest.NewRequestWithContext(context.Background(),
 			http.MethodPost, "/v1/recover", strings.NewReader(`{"key":"key","fencing_token":1}`),
 		))
 		if response.Code != test.want {
@@ -93,11 +93,23 @@ func TestHandlerMapsRecoveryErrorsAndMalformedBodies(t *testing.T) {
 		}
 	}
 	for _, body := range []string{`{"key":"key","fencing_token":1,"extra":true}`, strings.Repeat("x", 5<<10)} {
-		handler, _ := schedulerhttp.New(registry, &errorStore{})
+		handler := succeeded[*schedulerhttp.Handler](t)(schedulerhttp.New(registry, &errorStore{}))
 		response := httptest.NewRecorder()
-		handler.ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/v1/recover", strings.NewReader(body)))
+		handler.ServeHTTP(response, httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/v1/recover", strings.NewReader(body)))
 		if response.Code != http.StatusBadRequest {
 			t.Fatalf("malformed recovery status = %d", response.Code)
 		}
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

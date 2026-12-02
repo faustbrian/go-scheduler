@@ -213,8 +213,8 @@ func TestJitterIsDeterministicAndBounded(t *testing.T) {
 		scheduler.Hourly(),
 		scheduler.WithJitter(30*time.Second),
 	)
-	one, _ := scheduler.Compile(schedule)
-	two, _ := scheduler.Compile(schedule)
+	one := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
+	two := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	after := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	oneNext, _ := one.Next("jittered", after)
 	twoNext, _ := two.Next("jittered", after)
@@ -238,8 +238,8 @@ func TestRollingVersionsShareOccurrenceIdentity(t *testing.T) {
 		"report", "reports.generate", scheduler.Daily(),
 		scheduler.WithVersion("2"), scheduler.WithMissedRuns(scheduler.MissedRunOnce, 0),
 	)
-	oneRegistry, _ := scheduler.Compile(one)
-	twoRegistry, _ := scheduler.Compile(two)
+	oneRegistry := succeeded[*scheduler.Registry](t)(scheduler.Compile(one))
+	twoRegistry := succeeded[*scheduler.Registry](t)(scheduler.Compile(two))
 	from := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	through := from.Add(24 * time.Hour)
 	oneDue, _ := oneRegistry.Due("report", from, through)

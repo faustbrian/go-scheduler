@@ -23,13 +23,13 @@ func TestHandlerListsSchedulesAndCalculatesRuns(t *testing.T) {
 		scheduler.WithFridays(), scheduler.WithBetween("0:00", "17:00"),
 		scheduler.WithoutOverlapping(10), scheduler.OnOneServer(), scheduler.RunInBackground(),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	handler, err := schedulerhttp.New(registry, memory.New())
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
 
-	request := httptest.NewRequest(
+	request := httptest.NewRequestWithContext(context.Background(),
 		http.MethodGet,
 		"/v1/schedules?after=2026-01-01T00:00:00Z",
 		nil,
@@ -59,19 +59,19 @@ func TestHandlerListsSchedulesAndCalculatesRuns(t *testing.T) {
 		t.Fatalf("mutex TTLs = %v / %v", schedules[0].OneServerTTL, schedules[0].OverlapTTL)
 	}
 	validation := httptest.NewRecorder()
-	handler.ServeHTTP(validation, httptest.NewRequest(http.MethodGet, "/v1/validate", nil))
+	handler.ServeHTTP(validation, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/v1/validate", nil))
 	if validation.Code != http.StatusOK || !contains(validation.Body.String(), `"valid":true`) {
 		t.Fatalf("validate response = %d %s", validation.Code, validation.Body.String())
 	}
 
-	next := httptest.NewRequest(http.MethodGet, "/v1/schedules/report/next?after=2026-01-01T00:00:00Z", nil)
+	next := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/v1/schedules/report/next?after=2026-01-01T00:00:00Z", nil)
 	nextResponse := httptest.NewRecorder()
 	handler.ServeHTTP(nextResponse, next)
 	if nextResponse.Code != http.StatusOK || !contains(nextResponse.Body.String(), "2026-01-02T00:00:00Z") {
 		t.Fatalf("next response = %d %s", nextResponse.Code, nextResponse.Body.String())
 	}
 
-	due := httptest.NewRequest(http.MethodGet, "/v1/schedules/report/due?after=2026-01-01T00:00:00Z&through=2026-01-02T00:00:00Z", nil)
+	due := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/v1/schedules/report/due?after=2026-01-01T00:00:00Z&through=2026-01-02T00:00:00Z", nil)
 	dueResponse := httptest.NewRecorder()
 	handler.ServeHTTP(dueResponse, due)
 	if dueResponse.Code != http.StatusOK || !contains(dueResponse.Body.String(), "2026-01-02T00:00:00Z") {
@@ -79,7 +79,7 @@ func TestHandlerListsSchedulesAndCalculatesRuns(t *testing.T) {
 	}
 
 	testResponse := httptest.NewRecorder()
-	handler.ServeHTTP(testResponse, httptest.NewRequest(
+	handler.ServeHTTP(testResponse, httptest.NewRequestWithContext(context.Background(),
 		http.MethodGet,
 		"/v1/schedules/report/test?at=2026-01-02T00:00:00Z",
 		nil,
@@ -93,10 +93,10 @@ func TestHandlerOmitsMutexTTLsWhenDisabled(t *testing.T) {
 	t.Parallel()
 
 	schedule, _ := scheduler.NewSchedule("plain", "task", scheduler.Daily())
-	registry, _ := scheduler.Compile(schedule)
-	handler, _ := schedulerhttp.New(registry, memory.New())
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
+	handler := succeeded[*schedulerhttp.Handler](t)(schedulerhttp.New(registry, memory.New()))
 	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/v1/schedules", nil))
+	handler.ServeHTTP(response, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/v1/schedules", nil))
 	if response.Code != http.StatusOK || strings.Contains(response.Body.String(), "_ttl") {
 		t.Fatalf("list response = %d %s", response.Code, response.Body.String())
 	}
@@ -108,9 +108,9 @@ func TestHandlerRecoversLeaseWithFence(t *testing.T) {
 	store := memory.New()
 	now := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	owned, _ := store.Acquire(context.Background(), "task:report", "replica-a", time.Minute, now)
-	registry, _ := scheduler.Compile()
-	handler, _ := schedulerhttp.New(registry, store)
-	request := httptest.NewRequest(
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile())
+	handler := succeeded[*schedulerhttp.Handler](t)(schedulerhttp.New(registry, store))
+	request := httptest.NewRequestWithContext(context.Background(),
 		http.MethodPost,
 		"/v1/recover",
 		strings.NewReader(`{"key":"task:report","fencing_token":1}`),
@@ -128,7 +128,7 @@ func TestHandlerRecoversLeaseWithFence(t *testing.T) {
 func TestHandlerRejectsInvalidRequests(t *testing.T) {
 	t.Parallel()
 
-	registry, _ := scheduler.Compile()
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile())
 	if _, err := schedulerhttp.New(nil, nil); !errors.Is(err, schedulerhttp.ErrInvalidDependencies) {
 		t.Fatalf("New(nil) error = %v, want ErrInvalidDependencies", err)
 	}
@@ -138,7 +138,7 @@ func TestHandlerRejectsInvalidRequests(t *testing.T) {
 	if _, err := schedulerhttp.New(nil, memory.New()); !errors.Is(err, schedulerhttp.ErrInvalidDependencies) {
 		t.Fatalf("New(nil registry) error = %v, want ErrInvalidDependencies", err)
 	}
-	handler, _ := schedulerhttp.New(registry, memory.New())
+	handler := succeeded[*schedulerhttp.Handler](t)(schedulerhttp.New(registry, memory.New()))
 	tests := []struct {
 		method string
 		path   string
@@ -151,7 +151,7 @@ func TestHandlerRejectsInvalidRequests(t *testing.T) {
 		{http.MethodGet, "/shell", "", http.StatusNotFound},
 	}
 	for _, test := range tests {
-		request := httptest.NewRequest(test.method, test.path, strings.NewReader(test.body))
+		request := httptest.NewRequestWithContext(context.Background(), test.method, test.path, strings.NewReader(test.body))
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, request)
 		if response.Code != test.want {
@@ -164,10 +164,10 @@ func TestScheduleTestReportsFalseOutsideABoundary(t *testing.T) {
 	t.Parallel()
 
 	schedule, _ := scheduler.NewSchedule("report", "task", scheduler.Daily())
-	registry, _ := scheduler.Compile(schedule)
-	handler, _ := schedulerhttp.New(registry, memory.New())
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
+	handler := succeeded[*schedulerhttp.Handler](t)(schedulerhttp.New(registry, memory.New()))
 	response := httptest.NewRecorder()
-	handler.ServeHTTP(response, httptest.NewRequest(
+	handler.ServeHTTP(response, httptest.NewRequestWithContext(context.Background(),
 		http.MethodGet,
 		"/v1/schedules/report/test?at=2026-01-02T00:01:00Z",
 		nil,

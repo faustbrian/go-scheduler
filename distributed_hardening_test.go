@@ -27,8 +27,8 @@ func TestConcurrentReplicasDispatchOnePhysicalOccurrence(t *testing.T) {
 		scheduler.WithMissedRuns(scheduler.MissedRunOnce, 0),
 		scheduler.WithOneServer(time.Minute),
 	)
-	oldRegistry, _ := scheduler.Compile(oldSchedule)
-	newRegistry, _ := scheduler.Compile(newSchedule)
+	oldRegistry := succeeded[*scheduler.Registry](t)(scheduler.Compile(oldSchedule))
+	newRegistry := succeeded[*scheduler.Registry](t)(scheduler.Compile(newSchedule))
 	leasing := memory.New()
 	var calls atomic.Int64
 	executor := executorFunc(func(context.Context, scheduler.Context) error {
@@ -88,7 +88,7 @@ func TestConcurrentReplicasRespectActiveTaskOverlap(t *testing.T) {
 		scheduler.WithoutOverlap(scheduler.OverlapSkip, time.Minute),
 		scheduler.WithRunTimeout(time.Minute),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	leasing := memory.New()
 	release := make(chan struct{})
 	started := make(chan struct{})
@@ -159,7 +159,7 @@ func TestExpiredPreDispatchOwnerIsTakenOverWithHigherFence(t *testing.T) {
 		scheduler.WithMissedRuns(scheduler.MissedRunOnce, 0),
 		scheduler.WithOneServer(time.Minute),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	through := time.Date(2026, time.January, 1, 0, 1, 0, 0, time.UTC)
 	due, err := registry.Due("recovery", through.Add(-time.Minute), through)
 	if err != nil || len(due) != 1 {
@@ -177,7 +177,7 @@ func TestExpiredPreDispatchOwnerIsTakenOverWithHigherFence(t *testing.T) {
 		t.Fatalf("Acquire(stale) error = %v", err)
 	}
 	var executed scheduler.Context
-	runner, _ := scheduler.NewRunner(
+	runner := succeeded[*scheduler.Runner](t)(scheduler.NewRunner(
 		registry,
 		leasing,
 		executorFunc(func(_ context.Context, scheduled scheduler.Context) error {
@@ -185,7 +185,7 @@ func TestExpiredPreDispatchOwnerIsTakenOverWithHigherFence(t *testing.T) {
 			return nil
 		}),
 		scheduler.WithOwner("replacement-replica"),
-	)
+	))
 	if err := runner.Tick(context.Background(), through.Add(-time.Minute), through); err != nil {
 		t.Fatalf("Tick() error = %v", err)
 	}

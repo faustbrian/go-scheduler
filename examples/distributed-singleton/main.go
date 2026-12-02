@@ -108,7 +108,7 @@ func runSingleton(ctx context.Context, store schedulerlease.Store) (owner string
 	defer func() {
 		cancelRun()
 		if !drained {
-			resultErr = errors.Join(resultErr, drainRunners(runners))
+			resultErr = errors.Join(resultErr, drainRunners(ctx, runners))
 		}
 	}()
 	through := time.Now().UTC().Truncate(time.Minute)
@@ -137,13 +137,13 @@ func runSingleton(ctx context.Context, store schedulerlease.Store) (owner string
 	}
 	cancelRun()
 
-	if err := drainRunners(runners); err != nil {
+	if err := drainRunners(ctx, runners); err != nil {
 		return "", err
 	}
 	drained = true
 	for _, runner := range runners {
 		if tickErr := runner.Tick(
-			context.Background(), through, through.Add(time.Minute),
+			context.WithoutCancel(ctx), through, through.Add(time.Minute),
 		); !errors.Is(tickErr, scheduler.ErrDraining) {
 			return "", fmt.Errorf("post-drain tick: %w", tickErr)
 		}
@@ -162,10 +162,10 @@ func runSingleton(ctx context.Context, store schedulerlease.Store) (owner string
 	return scheduled.Owner, nil
 }
 
-func drainRunners(runners []*scheduler.Runner) error {
+func drainRunners(ctx context.Context, runners []*scheduler.Runner) error {
 	errs := make([]error, 0, len(runners))
 	for _, runner := range runners {
-		drainCtx, cancelDrain := context.WithTimeout(context.Background(), shutdownTimeout)
+		drainCtx, cancelDrain := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
 		errs = append(errs, runner.Drain(drainCtx))
 		cancelDrain()
 	}

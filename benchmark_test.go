@@ -50,7 +50,7 @@ func BenchmarkDueScan(b *testing.B) {
 		"catch-up", "task", scheduler.EveryMinute(),
 		scheduler.WithMissedRuns(scheduler.MissedRunCatchUp, 100),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](b)(scheduler.Compile(schedule))
 	from := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	through := from.Add(24 * time.Hour)
 	b.ResetTimer()
@@ -67,7 +67,7 @@ func BenchmarkDueAtOccurrenceScanLimit(b *testing.B) {
 		"scan-limit", "task", scheduler.EveryMinute(),
 		scheduler.WithMissedRuns(scheduler.MissedRunCatchUp, scheduler.MaxCatchUp),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](b)(scheduler.Compile(schedule))
 	from := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	through := from.Add(time.Duration(scheduler.MaxOccurrenceScan+1) * time.Minute)
 	b.ResetTimer()

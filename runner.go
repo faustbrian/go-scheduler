@@ -589,8 +589,8 @@ func (runner *Runner) decide(
 		var err error
 		taskLease, err = runner.acquireTask(ctx, schedule, now)
 		if errors.Is(err, lease.ErrHeld) {
-			runner.emit(Event{Type: EventOverlap, Result: ResultSkipped, Occurrence: occurrence, Context: ctx, Owner: runner.owner, At: now, Err: err, Background: schedule.RunInBackground})
-			runner.emit(Event{Type: EventCompleted, Result: ResultSkipped, Occurrence: occurrence, Context: ctx, Owner: runner.owner, At: now, Err: err, Background: schedule.RunInBackground})
+			runner.emit(Event{Type: EventOverlap, Result: ResultSkipped, Occurrence: occurrence, Context: ctx, Owner: runner.owner, At: now, Err: err, Background: schedule.RunInBackground})   //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
+			runner.emit(Event{Type: EventCompleted, Result: ResultSkipped, Occurrence: occurrence, Context: ctx, Owner: runner.owner, At: now, Err: err, Background: schedule.RunInBackground}) //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
 			return nil
 		}
 		if err != nil {
@@ -600,7 +600,7 @@ func (runner *Runner) decide(
 		scheduled.Fencing = taskLease.FencingToken
 	}
 
-	runner.emit(Event{Type: EventBefore, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: scheduled.Fencing, At: now, Background: schedule.RunInBackground})
+	runner.emit(Event{Type: EventBefore, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: scheduled.Fencing, At: now, Background: schedule.RunInBackground}) //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
 	runCtx, cancel := context.WithTimeout(ctx, schedule.RunTimeout)
 	managed, err := runner.startExecution(ctx, runCtx, cancel, scheduled, taskLease, overlapTTL(schedule))
 	if err != nil {
@@ -635,9 +635,9 @@ func (runner *Runner) finishExecution(
 		runner.failed(ctx, occurrence, now, err, fencing, background, true)
 		return err
 	}
-	runner.emit(Event{Type: EventSuccess, Result: ResultSucceeded, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: fencing, At: now, Background: background})
-	runner.emit(Event{Type: EventFinished, Result: ResultSucceeded, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: fencing, At: now, Background: background})
-	runner.emit(Event{Type: EventCompleted, Result: ResultSucceeded, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: fencing, At: now, Background: background})
+	runner.emit(Event{Type: EventSuccess, Result: ResultSucceeded, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: fencing, At: now, Background: background})   //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
+	runner.emit(Event{Type: EventFinished, Result: ResultSucceeded, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: fencing, At: now, Background: background})  //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
+	runner.emit(Event{Type: EventCompleted, Result: ResultSucceeded, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: fencing, At: now, Background: background}) //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
 	return nil
 }
 
@@ -848,20 +848,20 @@ func (runner *Runner) skipReason(schedule Schedule) error {
 }
 
 func (runner *Runner) skipped(ctx context.Context, occurrence Occurrence, now time.Time, err error, background bool) {
-	runner.emit(Event{Type: EventSkipped, Result: ResultSkipped, Occurrence: occurrence, Context: ctx, Owner: runner.owner, At: now, Err: err, Background: background})
-	runner.emit(Event{Type: EventCompleted, Result: ResultSkipped, Occurrence: occurrence, Context: ctx, Owner: runner.owner, At: now, Err: err, Background: background})
+	runner.emit(Event{Type: EventSkipped, Result: ResultSkipped, Occurrence: occurrence, Context: ctx, Owner: runner.owner, At: now, Err: err, Background: background})   //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
+	runner.emit(Event{Type: EventCompleted, Result: ResultSkipped, Occurrence: occurrence, Context: ctx, Owner: runner.owner, At: now, Err: err, Background: background}) //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
 }
 
 func (runner *Runner) failed(ctx context.Context, occurrence Occurrence, now time.Time, err error, fencing uint64, background, finished bool) {
 	event := Event{Result: ResultFailed, Occurrence: occurrence, Context: ctx, Owner: runner.owner, Fencing: fencing, At: now, Err: err, Background: background}
 	event.Type = EventFailure
-	runner.emit(event)
+	runner.emit(event) //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
 	if finished {
 		event.Type = EventFinished
-		runner.emit(event)
+		runner.emit(event) //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
 	}
 	event.Type = EventCompleted
-	runner.emit(event)
+	runner.emit(event) //nolint:contextcheck // emit receives ctx through Event.Context and derives the callback context from it.
 }
 
 func (runner *Runner) emit(event Event) {

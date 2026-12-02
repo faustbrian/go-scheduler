@@ -12,7 +12,7 @@ import (
 func TestStoreMutationValidationAndCancellation(t *testing.T) {
 	t.Parallel()
 
-	store, _ := newStore(&fakeExecutor{}, "scheduler")
+	store := succeeded[*Store](t)(newStore(&fakeExecutor{}, "scheduler"))
 	invalid := lease.Lease{Key: "key", Owner: "owner"}
 	if _, err := store.Heartbeat(context.Background(), invalid, 0, time.Time{}); !errors.Is(err, lease.ErrInvalid) {
 		t.Fatalf("Heartbeat(invalid) error = %v", err)
@@ -58,7 +58,7 @@ func TestStoreDecodingFailures(t *testing.T) {
 	}
 	for name, reply := range tests {
 		t.Run(name, func(t *testing.T) {
-			store, _ := newStore(&fakeExecutor{replies: [][]string{reply}}, "scheduler")
+			store := succeeded[*Store](t)(newStore(&fakeExecutor{replies: [][]string{reply}}, "scheduler"))
 			if _, err := store.Inspect(context.Background(), "key"); err == nil {
 				t.Fatal("Inspect() error = nil")
 			}
@@ -83,7 +83,7 @@ func TestStoreMutationRepliesAndBackendErrors(t *testing.T) {
 	}
 	for _, test := range tests {
 		executor := &fakeExecutor{replies: [][]string{test.reply}, errors: []error{test.err}}
-		store, _ := newStore(executor, "scheduler")
+		store := succeeded[*Store](t)(newStore(executor, "scheduler"))
 		err := store.Release(context.Background(), owned)
 		if errors.Is(test.want, backend) {
 			if !errors.Is(err, backend) {
@@ -104,7 +104,7 @@ func TestStoreHeartbeatInspectRecoverAndCheck(t *testing.T) {
 
 	leasing := []string{"ok", "key", "owner", "1", "1767225600000", "1767225660000"}
 	executor := &fakeExecutor{replies: [][]string{leasing, leasing, {"ok"}}}
-	store, _ := newStore(executor, "scheduler")
+	store := succeeded[*Store](t)(newStore(executor, "scheduler"))
 	owned := lease.Lease{Key: "key", Owner: "owner", FencingToken: 1}
 	if _, err := store.Heartbeat(context.Background(), owned, time.Minute, time.Time{}); err != nil {
 		t.Fatalf("Heartbeat() error = %v", err)
@@ -117,8 +117,20 @@ func TestStoreHeartbeatInspectRecoverAndCheck(t *testing.T) {
 	}
 
 	checkErr := errors.New("check")
-	checked, _ := newStore(&fakeExecutor{check: checkErr}, "scheduler")
+	checked := succeeded[*Store](t)(newStore(&fakeExecutor{check: checkErr}, "scheduler"))
 	if !errors.Is(checked.Check(context.Background()), checkErr) {
 		t.Fatal("Check() did not propagate error")
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

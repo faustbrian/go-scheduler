@@ -60,7 +60,7 @@ func TestRunnerBoundsPauseStateLookup(t *testing.T) {
 		"report", "task.report", scheduler.EveryMinute(),
 		scheduler.WithMissedRuns(scheduler.MissedRunOnce, 0),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	runner, err := scheduler.NewRunner(
 		registry,
 		memory.New(),
@@ -97,7 +97,7 @@ func TestRunnerSkipsPausedSchedulesAndRunsExemptSchedules(t *testing.T) {
 		scheduler.WithMissedRuns(scheduler.MissedRunOnce, 0),
 		scheduler.EvenWhenPaused(),
 	)
-	registry, _ := scheduler.Compile(pausedA, pausedB, exempt)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(pausedA, pausedB, exempt))
 	state := scheduler.NewPauseState()
 	_ = state.Pause(context.Background())
 	var mu sync.Mutex
@@ -168,7 +168,7 @@ func TestRunnerFailsClosedWhenPauseStateCannotBeRead(t *testing.T) {
 		"report", "task.report", scheduler.EveryMinute(),
 		scheduler.WithMissedRuns(scheduler.MissedRunOnce, 0),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	called := false
 	var events []scheduler.Event
 	runner, err := scheduler.NewRunner(

@@ -140,7 +140,7 @@ func TestLongRangeTimeCalculationIsDeterministicAndIncreasing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Compile() error = %v", err)
 	}
-	two, _ := scheduler.Compile(schedule)
+	two := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	oneCursor := time.Date(1999, time.December, 31, 0, 0, 0, 0, time.UTC)
 	twoCursor := oneCursor
 	for index := range 4_096 {
@@ -182,7 +182,7 @@ func TestParserDifferentialCorpus(t *testing.T) {
 		if (directErr != nil) != (schedulerErr != nil) {
 			t.Fatalf("parse disagreement for %q: direct=%v scheduler=%v", expression, directErr, schedulerErr)
 		}
-		if directErr != nil {
+		if directErr != nil || schedulerErr != nil {
 			continue
 		}
 		got, _ := registry.Next(expression, after)
@@ -201,7 +201,7 @@ func TestRunnerBoundsDelayedTicksAndDoesNotReplayAfterBackwardJump(t *testing.T)
 		"clock-anomaly", "task", scheduler.EveryMinute(),
 		scheduler.WithMissedRuns(scheduler.MissedRunCatchUp, 3),
 	)
-	registry, _ := scheduler.Compile(schedule)
+	registry := succeeded[*scheduler.Registry](t)(scheduler.Compile(schedule))
 	dispatched := make(chan time.Time, 4)
 	runner, err := scheduler.NewRunner(
 		registry,

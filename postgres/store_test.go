@@ -80,12 +80,12 @@ func TestStoreLeaseLifecycle(t *testing.T) {
 func TestStoreMapsNoRowsAndMutationOutcomes(t *testing.T) {
 	t.Parallel()
 
-	store, _ := newStore(&fakeDatabase{rows: []pgx.Row{
+	store := succeeded[*Store](t)(newStore(&fakeDatabase{rows: []pgx.Row{
 		fakeRow{err: pgx.ErrNoRows},
 		fakeRow{err: pgx.ErrNoRows},
 		fakeRow{values: []any{"stale"}},
 		fakeRow{values: []any{"not_found"}},
-	}})
+	}}))
 	if _, err := store.Acquire(context.Background(), "key", "owner", time.Minute, time.Time{}); !errors.Is(err, lease.ErrHeld) {
 		t.Fatalf("Acquire() error = %v, want ErrHeld", err)
 	}
@@ -107,7 +107,7 @@ func TestStoreValidatesDependenciesAndInputs(t *testing.T) {
 	if _, err := newStore(nil); !errors.Is(err, lease.ErrInvalid) {
 		t.Fatalf("newStore(nil) error = %v", err)
 	}
-	store, _ := newStore(&fakeDatabase{})
+	store := succeeded[*Store](t)(newStore(&fakeDatabase{}))
 	if _, err := store.Acquire(context.Background(), "", "owner", time.Minute, time.Time{}); !errors.Is(err, lease.ErrInvalid) {
 		t.Fatalf("Acquire(empty key) error = %v", err)
 	}
@@ -169,5 +169,17 @@ func TestSchemaMigrationMatchesRetainedSchema(t *testing.T) {
 	if migration.Version != 1 || migration.Name != "create_scheduler_leases" ||
 		hex.EncodeToString(sum[:]) != "181f7bd049546af0ad2001a543d5e9504abfa7e1664c62def0946eefdc21edb2" {
 		t.Fatalf("SchemaMigration() = %d %s %x", migration.Version, migration.Name, sum)
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }
