@@ -17,8 +17,8 @@ duplicate dispatch, and jobs must remain idempotent.
 ## Adoption entry points
 
 The root module is `github.com/faustbrian/go-scheduler/v3` (stable).
-It requires Go 1.27.0. Pin the published `v3.0.0` root tag
-with `go get github.com/faustbrian/go-scheduler/v3@v3.0.0`.
+It requires Go 1.27.0. Pin the published `v3.1.0` root tag
+with `go get github.com/faustbrian/go-scheduler/v3@v3.1.0`.
 Root subpackages share this module; they need no separate installation.
 
 Start with the [documentation map](docs/index.md) for package selection,
@@ -33,7 +33,7 @@ examples, operational constraints, and contributor references.
 ## Installation
 
 ```sh
-go get github.com/faustbrian/go-scheduler/v3@v3.0.0
+go get github.com/faustbrian/go-scheduler/v3@v3.1.0
 ```
 
 All packages in this repository share that module version. PostgreSQL, Valkey,
