@@ -21,7 +21,7 @@ func TestHandlerListsSchedulesAndCalculatesRuns(t *testing.T) {
 	schedule, _ := scheduler.NewSchedule(
 		"report", "reports.generate", scheduler.Daily(),
 		scheduler.WithFridays(), scheduler.WithBetween("0:00", "17:00"),
-		scheduler.WithoutOverlapping(10), scheduler.OnOneServer(), scheduler.RunInBackground(),
+		scheduler.WithoutOverlappingFor(10*time.Minute), scheduler.OnOneServer(), scheduler.RunInBackground(),
 	)
 	registry, _ := scheduler.Compile(schedule)
 	handler, err := schedulerhttp.New(registry, memory.New())

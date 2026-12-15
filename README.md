@@ -114,13 +114,14 @@ schedule, err := scheduler.NewSchedule(
     scheduler.WithWeekdays(),
     scheduler.WithBetween("8:00", "17:00"),
     scheduler.WithTimezone("America/Chicago"),
-    scheduler.WithoutOverlapping(10),
+    scheduler.WithoutOverlappingFor(10*time.Minute),
     scheduler.OnOneServer(),
     scheduler.RunInBackground(),
 )
 ```
 
-`WithoutOverlapping()` defaults to 1,440 minutes, while `OnOneServer()` uses an
+`WithoutOverlappingFor(scheduler.DefaultOverlapTTL)` matches Laravel's
+1,440-minute default, while `OnOneServer()` uses an
 independent one-hour occurrence lease. The `schedulerlease.Store` supplied to
 `NewRunner` is the explicit equivalent of Laravel's `useCache`; all replicas
 must receive the same PostgreSQL or Valkey store. Use CLI `clear-cache` only
@@ -195,7 +196,9 @@ boundary they adapt:
 | deterministic tests | `schedulertest`, `adapters/lease/conformance` | provides fake time or validates a store implementation |
 
 For a direct process, combine the root package, one lease store, and an
-application `Executor`. For durable work, use `schedulerqueue.Dispatcher` as that
+application `Executor`. `scheduler.NewTasks` builds that executor from one
+`ExecutorFunc` per task, and `Tasks.Compile` rejects a schedule whose task has
+no function before anything runs. For durable work, use `schedulerqueue.Dispatcher` as that
 executor. For an application already using `go-service`, construct
 `schedulerservice.Options` from `adapters/service` and include caller-owned lease
 and queue facilities;

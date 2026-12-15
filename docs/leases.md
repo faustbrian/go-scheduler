@@ -23,9 +23,9 @@ decisions. Expiry permits takeover after process death. An expired owner may
 still be running, so ownership-sensitive writes must carry and validate the
 fencing token. Manual recovery requires the current token and should be audited.
 
-`OnOneServer()` uses a one-hour occurrence lease. `WithoutOverlapping()` uses a
-renewable 24-hour task lease by default or accepts one positive expiration in
-minutes. These TTLs remain independent when both options configure a schedule.
+`OnOneServer()` uses a one-hour occurrence lease. `WithoutOverlappingFor(ttl)`
+uses a renewable task lease for one positive duration; `DefaultOverlapTTL` is
+24 hours. These TTLs remain independent when both options configure a schedule.
 `WithOneServer` and `WithoutOverlap` accept explicit Go durations for callers
 that need non-Laravel policies.
 

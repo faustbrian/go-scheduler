@@ -549,8 +549,18 @@ func WithoutOverlap(policy OverlapPolicy, ttl time.Duration) Option {
 	}
 }
 
+// WithoutOverlappingFor skips an overlapping occurrence and holds the renewable
+// task lease for ttl, which must be positive. DefaultOverlapTTL matches
+// Laravel's 1,440-minute mutex.
+func WithoutOverlappingFor(ttl time.Duration) Option {
+	return WithoutOverlap(OverlapSkip, ttl)
+}
+
 // WithoutOverlapping skips an overlapping occurrence. The optional expiration
 // is expressed in minutes and defaults to Laravel's 1,440-minute mutex TTL.
+//
+// Deprecated: Use WithoutOverlappingFor, which takes a time.Duration; pass
+// DefaultOverlapTTL for the default. WithoutOverlapping is removed in v4.
 func WithoutOverlapping(minutes ...int) Option {
 	return func(schedule *Schedule) error {
 		if len(minutes) > 1 {

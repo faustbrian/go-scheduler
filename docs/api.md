@@ -23,9 +23,15 @@ centuries such as 2100.
 Schedule options cover version, timezone, parameters, environments, date
 bounds, enablement, maintenance, deterministic jitter, missed-run policy,
 overlap policy, one-server ownership, background execution, conditions, hooks,
-metadata, pause exemption, and runtime deadline. `WithoutOverlapping()` uses
-the skip policy and a 24-hour TTL; its optional integer argument is an
-expiration in minutes.
+metadata, pause exemption, and runtime deadline. `WithoutOverlappingFor(ttl)`
+uses the skip policy with a `time.Duration` lease TTL; `DefaultOverlapTTL` is
+24 hours. The deprecated `WithoutOverlapping(minutes...)` form is removed in
+v4.
+
+`NewTasks` binds an `ExecutorFunc` to each task identity and implements
+`Executor`, so applications need no dispatch switch. `Tasks.Compile` compiles
+like `Compile` and also fails with an `*UnknownTaskError` (`ErrUnknownTask`)
+for every schedule whose task has no bound function.
 `OnOneServer()` uses an independent one-hour occurrence TTL. The lower-level
 `WithoutOverlap` and `WithOneServer` options remain available for explicit Go
 durations and overlap policies. Version, expression, timezone, parameters, and

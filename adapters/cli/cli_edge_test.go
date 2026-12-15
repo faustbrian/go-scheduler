@@ -87,7 +87,7 @@ func TestCLIReportsRecoveryAndWriterFailures(t *testing.T) {
 		t.Fatalf("Run(recovery failure) = %d", code)
 	}
 	overlap, _ := scheduler.NewSchedule(
-		"overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlapping(),
+		"overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlappingFor(scheduler.DefaultOverlapTTL),
 	)
 	overlapRegistry, _ := scheduler.Compile(overlap)
 	stderr.Reset()

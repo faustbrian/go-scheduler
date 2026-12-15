@@ -111,6 +111,10 @@ var (
 	// ErrInvalidConstraint reports an invalid recurring schedule constraint.
 	ErrInvalidConstraint = errors.New("scheduler: invalid schedule constraint")
 )
+var ErrUnknownTask = errors.New("scheduler: unknown task")
+    ErrUnknownTask reports a schedule or occurrence whose task has no bound
+    function in a Tasks router.
+
 
 TYPES
 
@@ -204,6 +208,12 @@ type Executor interface {
     failure/panic errors remain visible and may contain application-sensitive
     text. Cancellation is cooperative; the runner does not retry or forcibly
     terminate it.
+
+type ExecutorFunc func(context.Context, Context) error
+    ExecutorFunc adapts a function to Executor.
+
+func (execute ExecutorFunc) Execute(ctx context.Context, scheduled Context) error
+    Execute invokes the adapted function.
 
 type Hook func(Event)
     Hook consumes a lifecycle event in a managed callback goroutine. It must
@@ -537,6 +547,14 @@ func WithoutOverlapping(minutes ...int) Option
     WithoutOverlapping skips an overlapping occurrence. The optional expiration
     is expressed in minutes and defaults to Laravel's 1,440-minute mutex TTL.
 
+    Deprecated: Use WithoutOverlappingFor, which takes a time.Duration; pass
+    DefaultOverlapTTL for the default. WithoutOverlapping is removed in v4.
+
+func WithoutOverlappingFor(ttl time.Duration) Option
+    WithoutOverlappingFor skips an overlapping occurrence and holds the
+    renewable task lease for ttl, which must be positive. DefaultOverlapTTL
+    matches Laravel's 1,440-minute mutex.
+
 type OverlapPolicy uint8
     OverlapPolicy controls a decision when the task lease is already held.
 
@@ -799,6 +817,30 @@ type ScheduleOverview struct {
     ScheduleOverview combines a copied schedule definition with its next enabled
     execution boundary. Next is zero for disabled or exhausted timing.
 
+type Tasks struct {
+	// Has unexported fields.
+}
+    Tasks routes each occurrence to the function bound to its schedule's task.
+    It implements Executor. Construct it with NewTasks and compile schedules
+    with Tasks.Compile so a schedule naming an unbound task fails before any
+    run. A Tasks value is immutable and safe for concurrent use; the bound
+    functions must be safe for the concurrency the runner allows.
+
+func NewTasks(functions map[string]ExecutorFunc) *Tasks
+    NewTasks copies functions keyed by task identity. A nil function counts as
+    unbound, so a schedule naming it fails at Tasks.Compile.
+
+func (tasks *Tasks) Compile(schedules ...Schedule) (*Registry, error)
+    Compile compiles schedules like Compile and additionally requires every
+    schedule's task to have a bound function. Each unbound task yields an
+    *UnknownTaskError joined with any other compilation failure; no partial
+    registry is returned.
+
+func (tasks *Tasks) Execute(ctx context.Context, scheduled Context) error
+    Execute invokes the function bound to scheduled.Schedule.Task. An occurrence
+    from a registry not built by Tasks.Compile can still name an unbound task;
+    it then returns an *UnknownTaskError without running anything.
+
 type TimeWindow struct {
 	// Start is the inclusive local offset since midnight.
 	Start time.Duration `json:"start"`
@@ -809,6 +851,21 @@ type TimeWindow struct {
 }
     TimeWindow is an inclusive recurring local-time constraint. Start and End
     are offsets since local midnight; Excluded inverts the allowed window.
+
+type UnknownTaskError struct {
+	// Schedule is the configured schedule name.
+	Schedule string
+	// Task is the task identity without a bound function.
+	Task string
+}
+    UnknownTaskError identifies the schedule naming a task that has no bound
+    function. It unwraps to ErrUnknownTask.
+
+func (err *UnknownTaskError) Error() string
+    Error reports the schedule and task names.
+
+func (err *UnknownTaskError) Unwrap() error
+    Unwrap returns ErrUnknownTask.
 
 package schedulercli // import "github.com/faustbrian/go-scheduler/v3/adapters/cli"
 

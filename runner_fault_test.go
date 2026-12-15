@@ -217,7 +217,7 @@ func TestRunnerPropagatesLeaseAndExecutionFailures(t *testing.T) {
 func TestRunnerUsesIndependentLaravelMutexTTLs(t *testing.T) {
 	t.Parallel()
 
-	schedule := faultSchedule(t, scheduler.OnOneServer(), scheduler.WithoutOverlapping(10))
+	schedule := faultSchedule(t, scheduler.OnOneServer(), scheduler.WithoutOverlappingFor(10*time.Minute))
 	registry, _ := scheduler.Compile(schedule)
 	store := &scriptedLeases{acquireLeases: []lease.Lease{
 		{Key: "occurrence", Owner: "owner", FencingToken: 1},

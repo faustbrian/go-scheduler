@@ -137,7 +137,7 @@ func TestClearCacheHandlesEmptyMissingAndInvalidStores(t *testing.T) {
 
 	plain, _ := scheduler.NewSchedule("a-plain", "task", scheduler.EveryMinute())
 	overlap, _ := scheduler.NewSchedule(
-		"z-overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlapping(),
+		"z-overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlappingFor(scheduler.DefaultOverlapTTL),
 	)
 	registry, _ := scheduler.Compile(plain, overlap)
 	store := memory.New()
@@ -165,10 +165,10 @@ func TestClearCacheReportsLeaseBackendFailures(t *testing.T) {
 	t.Parallel()
 
 	first, _ := scheduler.NewSchedule(
-		"a-overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlapping(),
+		"a-overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlappingFor(scheduler.DefaultOverlapTTL),
 	)
 	second, _ := scheduler.NewSchedule(
-		"b-overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlapping(),
+		"b-overlap", "task", scheduler.EveryMinute(), scheduler.WithoutOverlappingFor(scheduler.DefaultOverlapTTL),
 	)
 	registry, _ := scheduler.Compile(first, second)
 	backend := errors.New("backend")
