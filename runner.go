@@ -237,7 +237,9 @@ type pauseSnapshot struct {
 // NewRunner requires usable dependencies and an owner, and checks advertised
 // heartbeat/replacement support. Nil interfaces fail; arbitrary typed-nil
 // dependencies or custom options are not universally guarded. Dependencies are
-// borrowed: no backend/client/provider is closed by the runner.
+// borrowed: no backend/client/provider is closed by the runner. When executor
+// is a *Tasks, every registry schedule whose task is unbound yields an
+// *UnknownTaskError, joined, before options are applied.
 func NewRunner(registry *Registry, leases lease.Store, executor Executor, options ...RunnerOption) (*Runner, error) {
 	if registry == nil {
 		return nil, ErrInvalidRunner
@@ -247,6 +249,11 @@ func NewRunner(registry *Registry, leases lease.Store, executor Executor, option
 	}
 	if executor == nil {
 		return nil, ErrInvalidRunner
+	}
+	if tasks, ok := executor.(*Tasks); ok && tasks != nil {
+		if errs := tasks.unbound(registry.Schedules()); len(errs) > 0 {
+			return nil, errors.Join(errs...)
+		}
 	}
 	runner := &Runner{
 		registry: registry, leases: leases, executor: executor, clock: realClock{},

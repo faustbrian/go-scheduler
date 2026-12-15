@@ -33,7 +33,7 @@ rolling cutover.
 | `environments` | `WithEnvironments` | runner environment is explicit configuration |
 | `evenInMaintenanceMode` | `MaintenanceRun` | runner maintenance mode is supplied by the application |
 | `onOneServer` | `OnOneServer()` | fenced one-hour occurrence lease; `WithOneServer(ttl)` customizes the TTL |
-| `withoutOverlapping` | `WithoutOverlapping(minutes...)` | skip policy, renewable task lease, 1,440-minute default; `WithoutOverlap` exposes other policies |
+| `withoutOverlapping` | `WithoutOverlappingFor(ttl)` | skip policy, renewable task lease, `DefaultOverlapTTL` matches the 1,440-minute default; `WithoutOverlap` exposes other policies |
 | `schedule:clear-cache` | CLI `clear-cache` or `Registry.ClearCache` | bulk-clears configured overlap leases with observed fencing tokens; isolate old owners first |
 | `runInBackground` | `RunInBackground()` | later due tasks start without waiting; execution remains managed and is joined by `Drain` |
 | `schedule:pause`, `schedule:continue` | application trigger using `PauseController` | the application decides whether the trigger is a command, authenticated endpoint, or backpressure controller |
@@ -96,7 +96,7 @@ started executor has returned. They follow success or failure and precede
 `Event.Background` supplies background metadata without inventing a second
 background-only completion event. Output remains executor-owned.
 
-`WithoutOverlapping()` and `OnOneServer()` retain independent expiration
+`WithoutOverlappingFor` and `OnOneServer()` retain independent expiration
 values when combined. Stable names are mandatory for every schedule, and task
 parameters participate in coordination identity, so parameterized one-server
 schedules cannot silently share an anonymous mutex.
