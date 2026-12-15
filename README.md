@@ -197,8 +197,9 @@ boundary they adapt:
 
 For a direct process, combine the root package, one lease store, and an
 application `Executor`. `scheduler.NewTasks` builds that executor from one
-`ExecutorFunc` per task, and `Tasks.Compile` rejects a schedule whose task has
-no function before anything runs. For durable work, use `schedulerqueue.Dispatcher` as that
+`ExecutorFunc` per task. `Tasks.Compile` rejects each schedule whose task is
+unbound, and `NewRunner` repeats that check for a `*Tasks` executor, so an
+unbound task fails before anything runs. For durable work, use `schedulerqueue.Dispatcher` as that
 executor. For an application already using `go-service`, construct
 `schedulerservice.Options` from `adapters/service` and include caller-owned lease
 and queue facilities;

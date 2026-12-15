@@ -36,13 +36,16 @@ func (execute ExecutorFunc) Execute(ctx context.Context, scheduled Context) erro
 }
 
 // Tasks routes each occurrence to the function bound to its schedule's task.
-// It implements Executor. Construct it with NewTasks and compile schedules with
-// Tasks.Compile so a schedule naming an unbound task fails before any run.
+// It implements Executor. Construct it with NewTasks. Tasks.Compile rejects a
+// schedule whose task is unbound, and NewRunner repeats that check when its
+// executor is a *Tasks, so an unbound task fails before any run.
 // A Tasks value is immutable and safe for concurrent use; the bound functions
 // must be safe for the concurrency the runner allows.
 type Tasks struct {
 	functions map[string]ExecutorFunc
 }
+
+var _ Executor = (*Tasks)(nil)
 
 // NewTasks copies functions keyed by task identity. A nil function counts as
 // unbound, so a schedule naming it fails at Tasks.Compile.
@@ -56,20 +59,18 @@ func NewTasks(functions map[string]ExecutorFunc) *Tasks {
 	return &Tasks{functions: bound}
 }
 
-// Compile compiles schedules like Compile and additionally requires every
-// schedule's task to have a bound function. Each unbound task yields an
-// *UnknownTaskError joined with any other compilation failure; no partial
-// registry is returned.
+// Compile compiles schedules like Compile and additionally rejects each
+// schedule whose task is unbound with an *UnknownTaskError, joined with any
+// other compilation failure. A registry over MaxSchedules returns only the
+// ErrResourceLimit failure. No partial registry is returned.
 func (tasks *Tasks) Compile(schedules ...Schedule) (*Registry, error) {
 	registry, err := Compile(schedules...)
-	var errs []error
-	if err != nil {
-		errs = append(errs, err)
+	if errors.Is(err, ErrResourceLimit) {
+		return nil, err
 	}
-	for _, schedule := range schedules {
-		if _, bound := tasks.functions[schedule.Task]; !bound {
-			errs = append(errs, &UnknownTaskError{Schedule: schedule.Name, Task: schedule.Task})
-		}
+	errs := tasks.unbound(schedules)
+	if err != nil {
+		errs = append([]error{err}, errs...)
 	}
 	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
@@ -77,9 +78,20 @@ func (tasks *Tasks) Compile(schedules ...Schedule) (*Registry, error) {
 	return registry, nil
 }
 
-// Execute invokes the function bound to scheduled.Schedule.Task. An occurrence
-// from a registry not built by Tasks.Compile can still name an unbound task;
-// it then returns an *UnknownTaskError without running anything.
+func (tasks *Tasks) unbound(schedules []Schedule) []error {
+	var errs []error
+	for _, schedule := range schedules {
+		if _, bound := tasks.functions[schedule.Task]; !bound {
+			errs = append(errs, &UnknownTaskError{Schedule: schedule.Name, Task: schedule.Task})
+		}
+	}
+	return errs
+}
+
+// Execute invokes the function bound to scheduled.Schedule.Task. When called
+// directly with a Context naming an unbound task, it returns an
+// *UnknownTaskError without running anything; a Runner never does this because
+// NewRunner rejects such registries.
 func (tasks *Tasks) Execute(ctx context.Context, scheduled Context) error {
 	function, bound := tasks.functions[scheduled.Schedule.Task]
 	if !bound {

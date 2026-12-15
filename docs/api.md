@@ -31,7 +31,9 @@ v4.
 `NewTasks` binds an `ExecutorFunc` to each task identity and implements
 `Executor`, so applications need no dispatch switch. `Tasks.Compile` compiles
 like `Compile` and also fails with an `*UnknownTaskError` (`ErrUnknownTask`)
-for every schedule whose task has no bound function.
+for each schedule whose task is unbound. `NewRunner` applies the same check
+when its executor is a `*Tasks`, so a registry from plain `Compile` cannot
+start with an unbound task.
 `OnOneServer()` uses an independent one-hour occurrence TTL. The lower-level
 `WithoutOverlap` and `WithOneServer` options remain available for explicit Go
 durations and overlap policies. Version, expression, timezone, parameters, and

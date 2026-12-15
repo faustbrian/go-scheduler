@@ -9,13 +9,16 @@ and releases use Semantic Versioning.
 
 - `ExecutorFunc`, and a `Tasks` router built with `NewTasks` that binds one
   function per task identity and implements `Executor`. `Tasks.Compile` fails
-  with an `*UnknownTaskError` (`ErrUnknownTask`) when a schedule names a task
-  without a function.
+  with an `*UnknownTaskError` (`ErrUnknownTask`) for each schedule whose task
+  is unbound, and `NewRunner` applies the same check when its executor is a
+  `*Tasks`.
 - `WithoutOverlappingFor(time.Duration)` for the skip-overlap task lease.
 
 ### Deprecated
 
-- `WithoutOverlapping(minutes ...int)`: use `WithoutOverlappingFor`, passing
+- `WithoutOverlapping(minutes ...int)`: the int-minutes form is untyped,
+  cannot express sub-minute durations and rejects extra arguments only when
+  `NewSchedule` runs. Use `WithoutOverlappingFor`, passing
   `DefaultOverlapTTL` for the previous default or `n*time.Minute` for an
   explicit expiry. Removal is planned for v4.
 

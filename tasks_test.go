@@ -7,6 +7,8 @@ import (
 	"time"
 
 	scheduler "github.com/faustbrian/go-scheduler/v3"
+	"github.com/faustbrian/go-scheduler/v3/memory"
+	"github.com/faustbrian/go-scheduler/v3/schedulertest"
 )
 
 func TestTasksCompileRejectsUnboundTasks(t *testing.T) {
@@ -142,4 +144,58 @@ func mustSchedule(t *testing.T, name, task string) scheduler.Schedule {
 		t.Fatalf("NewSchedule(%s) error = %v", name, err)
 	}
 	return schedule
+}
+
+func TestTasksCompileStopsAtResourceLimit(t *testing.T) {
+	t.Parallel()
+
+	schedule := mustSchedule(t, "first", "unbound")
+	schedules := make([]scheduler.Schedule, scheduler.MaxSchedules+1)
+	for index := range schedules {
+		schedules[index] = schedule
+	}
+	_, err := scheduler.NewTasks(nil).Compile(schedules...)
+	if !errors.Is(err, scheduler.ErrResourceLimit) || errors.Is(err, scheduler.ErrUnknownTask) {
+		t.Fatalf("Compile(over limit) error = %v, want only ErrResourceLimit", err)
+	}
+}
+
+func TestRunnerRoutesThroughTasksAndRejectsUnboundTasks(t *testing.T) {
+	t.Parallel()
+
+	now := time.Date(2027, time.January, 4, 9, 0, 0, 0, time.UTC)
+	clock := schedulertest.NewFakeClock(now)
+	report := mustSchedule(t, "report", "reports.generate")
+	var routed []string
+	tasks := scheduler.NewTasks(map[string]scheduler.ExecutorFunc{
+		"reports.generate": func(_ context.Context, scheduled scheduler.Context) error {
+			routed = append(routed, scheduled.Schedule.Name+"@"+scheduled.Due.Format(time.RFC3339))
+			return nil
+		},
+	})
+	registry, err := tasks.Compile(report)
+	if err != nil {
+		t.Fatalf("Compile() error = %v", err)
+	}
+	runner, err := scheduler.NewRunner(registry, memory.New(), tasks, scheduler.WithOwner("replica-a"), scheduler.WithClock(clock))
+	if err != nil {
+		t.Fatalf("NewRunner() error = %v", err)
+	}
+	if err := runner.Tick(context.Background(), now.Add(-time.Minute), now); err != nil {
+		t.Fatalf("Tick() error = %v", err)
+	}
+	if len(routed) != 1 || routed[0] != "report@2027-01-04T09:00:00Z" {
+		t.Fatalf("routed = %v", routed)
+	}
+
+	orphan := mustSchedule(t, "orphan", "reports.unknown")
+	plain, err := scheduler.Compile(report, orphan)
+	if err != nil {
+		t.Fatalf("plain Compile() error = %v", err)
+	}
+	_, err = scheduler.NewRunner(plain, memory.New(), tasks, scheduler.WithOwner("replica-a"), scheduler.WithClock(clock))
+	var unknown *scheduler.UnknownTaskError
+	if !errors.As(err, &unknown) || unknown.Schedule != "orphan" || unknown.Task != "reports.unknown" {
+		t.Fatalf("NewRunner(unbound) error = %v, want UnknownTaskError for orphan", err)
+	}
 }
