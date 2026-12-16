@@ -3,6 +3,14 @@
 All notable changes are documented here. The format follows Keep a Changelog,
 and releases use Semantic Versioning.
 
+## Unreleased
+
+### Changed
+
+- `adapters/lease/conformance.TestStore` runs each store call with its
+  subtest's `t.Context()` instead of `context.Background()`, so the store
+  receives a context that is canceled when the subtest ends.
+
 ## 3.1.0 - 2026-12-15
 
 ### Added
