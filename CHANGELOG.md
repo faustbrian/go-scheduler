@@ -5,6 +5,8 @@ and releases use Semantic Versioning.
 
 ## Unreleased
 
+## 3.1.1 - 2026-12-16
+
 ### Changed
 
 - `adapters/lease/conformance.TestStore` runs each store call with its
