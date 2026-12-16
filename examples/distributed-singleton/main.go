@@ -143,7 +143,7 @@ func runSingleton(ctx context.Context, store schedulerlease.Store) (owner string
 	drained = true
 	for _, runner := range runners {
 		if tickErr := runner.Tick(
-			context.Background(), through, through.Add(time.Minute),
+			ctx, through, through.Add(time.Minute),
 		); !errors.Is(tickErr, scheduler.ErrDraining) {
 			return "", fmt.Errorf("post-drain tick: %w", tickErr)
 		}
