@@ -93,6 +93,13 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "adapters/idempotency/executor.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "782cf2c38e85b08793e9147c8b30d65f1a53ad7e6a4a894841a60e558a6cd596",
+      "count": 1
+    },
+    {
       "rule_id": "nil-flow",
       "path": "adapters/idempotency/executor_test.go",
       "message_key": "nil-field-access",
@@ -121,6 +128,13 @@
       "count": 2
     },
     {
+      "rule_id": "context/no-background",
+      "path": "adapters/otel/observer.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "434e347c97834ed22a88e4eb30e82bceaeabb39ce812d070de8945406be4dcb2",
+      "count": 1
+    },
+    {
       "rule_id": "nil-flow",
       "path": "adapters/queue/benchmark_test.go",
       "message_key": "nil-field-access",
@@ -140,6 +154,13 @@
       "message_key": "nil-field-access",
       "source_fingerprint": "dace815192c07e202f777f90705a8f2c5a3dc964db86e26d3008be5ec4e40572",
       "count": 2
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "adapters/slog/observer.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "434e347c97834ed22a88e4eb30e82bceaeabb39ce812d070de8945406be4dcb2",
+      "count": 1
     },
     {
       "rule_id": "nil-flow",
@@ -191,9 +212,23 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "examples/basic/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "55f8d7b59799085fb05a85b0e4cab8f2c92fabde83009292d70baf7f4a9dda04",
+      "count": 2
+    },
+    {
       "rule_id": "exit-after-defer",
       "path": "examples/basic/main.go",
       "message_key": "exit-after-defer",
+      "source_fingerprint": "396a682128610b325b844e7357a5efe119c65002a9ded721a3da472824951da2",
+      "count": 5
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/basic/main.go",
+      "message_key": "noprocesscontrol",
       "source_fingerprint": "396a682128610b325b844e7357a5efe119c65002a9ded721a3da472824951da2",
       "count": 5
     },
@@ -205,6 +240,20 @@
       "count": 2
     },
     {
+      "rule_id": "context/no-background",
+      "path": "examples/distributed-singleton/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "55f8d7b59799085fb05a85b0e4cab8f2c92fabde83009292d70baf7f4a9dda04",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "examples/distributed-singleton/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "a7d48af6045f07737ff373c05a79ccb85ef2f142f334338352297cc76afb014f",
+      "count": 1
+    },
+    {
       "rule_id": "exit-after-defer",
       "path": "examples/distributed-singleton/main.go",
       "message_key": "exit-after-defer",
@@ -212,9 +261,30 @@
       "count": 1
     },
     {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/distributed-singleton/main.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "396a682128610b325b844e7357a5efe119c65002a9ded721a3da472824951da2",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "examples/pause-state/main.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "55f8d7b59799085fb05a85b0e4cab8f2c92fabde83009292d70baf7f4a9dda04",
+      "count": 2
+    },
+    {
       "rule_id": "exit-after-defer",
       "path": "examples/pause-state/main.go",
       "message_key": "exit-after-defer",
+      "source_fingerprint": "396a682128610b325b844e7357a5efe119c65002a9ded721a3da472824951da2",
+      "count": 5
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "examples/pause-state/main.go",
+      "message_key": "noprocesscontrol",
       "source_fingerprint": "396a682128610b325b844e7357a5efe119c65002a9ded721a3da472824951da2",
       "count": 5
     },
@@ -377,6 +447,34 @@
       "path": "runner.go",
       "message_key": "callee-drops-context",
       "source_fingerprint": "fceaa89a94e6b60ae346906dcf75662af515edea914dfee6a71557a11f598e4a",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "runner.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "a18569b344a8770c32a20ea6e7d8d0d6e4a494d1c1e4e86d84e1d3a73c22e4d9",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "runner.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "dd09721b62798cbfe802d394f2d0b1fcfc21dcee19d7ce28f058548ae9cef07b",
+      "count": 1
+    },
+    {
+      "rule_id": "context/no-background",
+      "path": "runner.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "f490ad99a05f33e04e8a9a3247ff4705c45cf532f2635e73b0387181da6034af",
+      "count": 2
+    },
+    {
+      "rule_id": "context/no-stored-context",
+      "path": "runner.go",
+      "message_key": "nostoredcontext",
+      "source_fingerprint": "cd659911a83c4536475091dd0512f77ad93bfb85bca26155f76db677c632122f",
       "count": 1
     },
     {
