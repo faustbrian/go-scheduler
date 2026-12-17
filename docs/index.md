@@ -37,7 +37,6 @@ certify every current main revision or a deployed application.
 
 - [Benchmark baseline](benchmark-baseline.md).
 - [Performance](performance.md).
-- [Source documentation audit](source-documentation-audit.md).
 
 ## Related next steps
 
