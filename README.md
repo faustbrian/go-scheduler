@@ -220,19 +220,13 @@ Version 3 removed the former `lease`, `queue`, `idempotency`, `schedulerservice`
 Use the [documentation index](docs/README.md) for the API, migration,
 Kubernetes, operations, security, compatibility, and troubleshooting.
 
-For ecosystem-wide selection and ownership guidance, see the versioned
-[Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.6.2/docs/ecosystem/README.md)
-and its [Persistence and durability family](https://github.com/faustbrian/go-library-tools/blob/v1.6.2/docs/ecosystem/design-language.md#package-families-and-selection).
-
 ## Development
 
 `GOWORK=off go test ./...` runs standalone untagged tests and fuzz seeds.
-`make check` and `make ci` use the public verifier's bounded local route with
-selected replica-dispatch and shutdown-order races; their manifest-selected
-PostgreSQL/Valkey services and integration tag still apply. `make check-full`
-retains the full native fuzz, docs, benchmark, backend and release qualification
-contracts. See [CONTRIBUTING.md](CONTRIBUTING.md#verification) for live-service
-variables, focused active fuzzing and optional local mutation.
+`scripts/check.sh` runs the same checks as CI, with the `integration` tag. The
+live PostgreSQL and Valkey tests skip unless `POSTGRES_URL` and `VALKEY_ADDRESS`
+are set; CI provides both. See [CONTRIBUTING.md](CONTRIBUTING.md#verification)
+for live-service variables and focused active fuzzing.
 
 ## Project resources
 
