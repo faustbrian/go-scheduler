@@ -3,7 +3,7 @@ module github.com/faustbrian/go-scheduler/postgres/v4
 go 1.27.0
 
 require (
-	github.com/faustbrian/go-scheduler/v4 v4.0.0-20261222022729-5c71ffbb22aa
+	github.com/faustbrian/go-scheduler/v4 v4.0.0
 	github.com/jackc/pgx/v5 v5.13.0
 )
 
