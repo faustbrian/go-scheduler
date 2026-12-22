@@ -5,6 +5,8 @@ and releases use Semantic Versioning.
 
 ## Unreleased
 
+## 4.0.0 - 2026-12-22
+
 ### Removed
 
 - `WithoutOverlapping(minutes ...int)`, deprecated in v3.1.0. Use
