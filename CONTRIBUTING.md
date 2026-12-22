@@ -33,25 +33,17 @@ that hide a failing package.
 ## Verification
 
 Use the Go version in `.go-version`; the module minimum remains Go 1.27.0.
-Test independently of sibling checkouts:
+Run the tests of every module in the repository, the root and the nested
+backend and adapter modules:
 
 ```bash
-GOWORK=off go test ./...
+scripts/check.sh test
 ```
 
-This untagged command runs deterministic fuzz seeds and saved corpus
-regressions, not active exploration or live PostgreSQL/Valkey integration.
-Direct live tests need reachable services and `POSTGRES_URL` /
-`VALKEY_ADDRESS`; unset variables skip those tests and do not establish
-backend conformance:
-
-`postgres` and `valkey` are nested modules, so run their tests from each
-module directory:
-
-```bash
-(cd postgres && GOWORK=off go test -tags=integration ./...)
-(cd valkey && GOWORK=off go test -tags=integration ./...)
-```
+This runs deterministic fuzz seeds and saved corpus regressions, not active
+exploration. Live PostgreSQL and Valkey tests need reachable services and
+`POSTGRES_URL` / `VALKEY_ADDRESS`; unset variables skip those tests and do
+not establish backend conformance.
 
 `scripts/check.sh` runs the same checks as CI: `go vet`, `go test -race`, the
 glippy lint configured in `.glippy.toml`, govulncheck and gosec. `go vet` and

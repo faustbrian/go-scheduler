@@ -5,8 +5,8 @@ import (
 	"fmt"
 
 	"github.com/faustbrian/go-correlation"
-	"github.com/faustbrian/go-scheduler/v4"
 	schedulerservice "github.com/faustbrian/go-scheduler/adapters/service/v4"
+	"github.com/faustbrian/go-scheduler/v4"
 	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 

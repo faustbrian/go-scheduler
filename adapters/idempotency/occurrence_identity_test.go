@@ -9,8 +9,8 @@ import (
 	goidempotency "github.com/faustbrian/go-idempotency/v4"
 	"github.com/faustbrian/go-idempotency/v4/memory"
 	idempotencypostgres "github.com/faustbrian/go-idempotency/v4/postgres"
-	scheduler "github.com/faustbrian/go-scheduler/v4"
 	scheduleridempotency "github.com/faustbrian/go-scheduler/adapters/idempotency/v4"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
 )
 
 type recordingStore struct {

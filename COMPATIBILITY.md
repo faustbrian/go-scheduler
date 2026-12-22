@@ -35,9 +35,16 @@ or go-service. Each nested module is released with its own
 | `github.com/faustbrian/go-scheduler/v3/adapters/service` | `github.com/faustbrian/go-scheduler/adapters/service/v4` |
 
 `<package>` is every other package (`adapters/cli`, `adapters/http`,
-`adapters/lease`, `adapters/otel`, `adapters/queue`, `adapters/slog`, `cron`,
-`history`, `memory` and `schedulertest`), which stays in the root module.
-Package names, exported identifiers and behaviour are unchanged.
+`adapters/lease`, `adapters/lease/conformance`, `adapters/otel`,
+`adapters/queue`, `adapters/slog`, `cron`, `examples/queue`, `history`,
+`memory` and `schedulertest`), which stays in the root module. Package names
+and behaviour are unchanged.
+
+`WithoutOverlapping(minutes ...int)`, deprecated in v3.1.0, is removed as
+announced. Replace `WithoutOverlapping()` with
+`WithoutOverlappingFor(DefaultOverlapTTL)` and `WithoutOverlapping(n)` with
+`WithoutOverlappingFor(n*time.Minute)`. The `Schedule.WithoutOverlapping`
+field stays. Every other exported identifier is unchanged.
 
 `adapters/idempotency` moves to `go-idempotency/v4`, which is built on
 `go-migrations/v5`: `scheduleridempotency.New` now takes a

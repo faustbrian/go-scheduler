@@ -48,7 +48,7 @@ Set `SCHEDULER_LEASE_BACKEND=postgres` and `POSTGRES_URL`, or set
 `SCHEDULER_LEASE_BACKEND=valkey` and `VALKEY_ADDRESS`, before running:
 
 ```sh
-go run ./examples/distributed-singleton
+(cd examples/distributed-singleton && go run .)
 ```
 
 The application owns and closes the PostgreSQL pool or Valkey client after both

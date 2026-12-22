@@ -229,10 +229,11 @@ Kubernetes, operations, security, compatibility, and troubleshooting.
 
 ## Development
 
-`GOWORK=off go test ./...` runs standalone untagged tests and fuzz seeds.
-`scripts/check.sh` runs the same checks as CI, with the `integration` tag. The
-live PostgreSQL and Valkey tests skip unless `POSTGRES_URL` and `VALKEY_ADDRESS`
-are set; CI provides both. See [CONTRIBUTING.md](CONTRIBUTING.md#verification)
+`scripts/check.sh test` runs the tests of every module in the repository, the
+root and the nested backend and adapter modules, with the `integration` tag;
+`scripts/check.sh` runs the same checks as CI. The live PostgreSQL and Valkey
+tests skip unless `POSTGRES_URL` and `VALKEY_ADDRESS` are set; CI provides
+both. See [CONTRIBUTING.md](CONTRIBUTING.md#verification)
 for live-service variables and focused active fuzzing.
 
 ## Project resources

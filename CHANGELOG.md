@@ -5,6 +5,13 @@ and releases use Semantic Versioning.
 
 ## Unreleased
 
+### Removed
+
+- `WithoutOverlapping(minutes ...int)`, deprecated in v3.1.0. Use
+  `WithoutOverlappingFor(DefaultOverlapTTL)` for the previous default and
+  `WithoutOverlappingFor(n*time.Minute)` for an explicit expiry. The
+  `Schedule.WithoutOverlapping` field is unchanged.
+
 ### Changed
 
 - Move the module to `github.com/faustbrian/go-scheduler/v4`. The PostgreSQL
@@ -26,6 +33,8 @@ and releases use Semantic Versioning.
 - `adapters/idempotency` adopts `go-idempotency/v4`, built on
   `go-migrations/v5`, so `scheduleridempotency.New` takes a `go-idempotency/v4`
   `Store`. Idempotency keys, fingerprints and the ledger are unchanged.
+- The `valkey/v4` module requires `github.com/valkey-io/valkey-go` and
+  `valkey-go/mock` v1.0.81, up from v1.0.80.
 - The OpenTelemetry instrumentation scope becomes
   `github.com/faustbrian/go-scheduler/v4`. Metric names, lease keys and the
   PostgreSQL lease schema are unchanged. See the

@@ -15,7 +15,9 @@ review.
 
 Version 4 moves the `postgres`, `valkey`, `adapters/idempotency` and
 `adapters/service` packages into nested modules at new import paths without
-forwarding packages; the import-path change ships in the v4 major. See
+forwarding packages; the import-path change ships in the v4 major. Version 4
+also removes `WithoutOverlapping(minutes ...int)`, deprecated in v3.1.0;
+use `WithoutOverlappingFor`. See
 [`COMPATIBILITY.md`](COMPATIBILITY.md#scheduler-v4-migration).
 
 Version 3 removed the `idempotency`, `lease`, `queue`, `schedulercli`,
