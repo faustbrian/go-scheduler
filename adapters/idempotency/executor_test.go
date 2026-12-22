@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	goidempotency "github.com/faustbrian/go-idempotency/v3"
-	"github.com/faustbrian/go-idempotency/v3/memory"
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	scheduleridempotency "github.com/faustbrian/go-scheduler/v3/adapters/idempotency"
+	goidempotency "github.com/faustbrian/go-idempotency/v4"
+	"github.com/faustbrian/go-idempotency/v4/memory"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	scheduleridempotency "github.com/faustbrian/go-scheduler/adapters/idempotency/v4"
 )
 
 type staticClock struct{ now time.Time }

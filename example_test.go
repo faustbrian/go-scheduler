@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
 )
 
 func ExampleNewSchedule() {

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"log/slog"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
 )
 
 // ErrInvalidConfiguration reports a missing logger.

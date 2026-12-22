@@ -7,6 +7,29 @@ and releases use Semantic Versioning.
 
 ### Changed
 
+- Move the module to `github.com/faustbrian/go-scheduler/v4`. The PostgreSQL
+  and Valkey lease backends, `adapters/idempotency` and `adapters/service`
+  move into nested modules, so the root module no longer requires pgx,
+  valkey-go, go-idempotency, go-migrations or go-service: a consumer that
+  imports only the root package resolves neither pgx nor valkey-go in
+  `go mod graph`. New import paths:
+  - `github.com/faustbrian/go-scheduler/v3/postgres` becomes
+    `github.com/faustbrian/go-scheduler/postgres/v4`;
+  - `github.com/faustbrian/go-scheduler/v3/valkey` becomes
+    `github.com/faustbrian/go-scheduler/valkey/v4`;
+  - `github.com/faustbrian/go-scheduler/v3/adapters/idempotency` becomes
+    `github.com/faustbrian/go-scheduler/adapters/idempotency/v4`;
+  - `github.com/faustbrian/go-scheduler/v3/adapters/service` becomes
+    `github.com/faustbrian/go-scheduler/adapters/service/v4`;
+  - every other `github.com/faustbrian/go-scheduler/v3/...` import becomes
+    `github.com/faustbrian/go-scheduler/v4/...`.
+- `adapters/idempotency` adopts `go-idempotency/v4`, built on
+  `go-migrations/v5`, so `scheduleridempotency.New` takes a `go-idempotency/v4`
+  `Store`. Idempotency keys, fingerprints and the ledger are unchanged.
+- The OpenTelemetry instrumentation scope becomes
+  `github.com/faustbrian/go-scheduler/v4`. Metric names, lease keys and the
+  PostgreSQL lease schema are unchanged. See the
+  [v4 migration guide](COMPATIBILITY.md#scheduler-v4-migration).
 - Run CI with this repository's own `scripts/check.sh` and standard tools
   pinned in `tools/go.mod`: `go vet`, race-enabled tests, glippy, govulncheck,
   gosec, gitleaks and apidiff, with PostgreSQL and Valkey as service

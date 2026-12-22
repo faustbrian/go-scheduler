@@ -24,8 +24,8 @@ import (
 
 	"github.com/faustbrian/go-correlation"
 	schedulecorrelation "github.com/faustbrian/go-correlation/adapters/schedule"
-	"github.com/faustbrian/go-scheduler/v3"
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
+	"github.com/faustbrian/go-scheduler/v4"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
 	"github.com/faustbrian/go-service/v3"
 )
 

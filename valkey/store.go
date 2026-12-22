@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
 )
 
 // MaxPrefixBytes bounds the configured Valkey key prefix.

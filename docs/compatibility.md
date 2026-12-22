@@ -13,6 +13,16 @@ Public API compatibility is checked before release. Major releases may make
 breaking changes, which are recorded in `CHANGELOG.md`. Time-zone behavior also
 depends on the zone database shipped with the Go runtime or host.
 
+## v4 adoption
+
+V4 moves the root module to `/v4` and moves the PostgreSQL and Valkey
+backends, `adapters/idempotency` and `adapters/service` into nested modules,
+so the root module requires neither pgx nor valkey-go. `adapters/idempotency`
+adopts Idempotency v4 on Migrations v5. Lease schemas, lease keys and
+occurrence idempotency identities are unchanged; see
+[`COMPATIBILITY.md`](../COMPATIBILITY.md#scheduler-v4-migration) for the old
+and new import paths.
+
 ## v3 adoption
 
 V3 moves the module to `/v3`, removes the v2 compatibility packages in favour

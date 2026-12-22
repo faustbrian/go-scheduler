@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
 )
 
 const maxRequestBytes = 4 << 10

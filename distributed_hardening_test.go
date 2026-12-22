@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 
 func TestConcurrentReplicasDispatchOnePhysicalOccurrence(t *testing.T) {

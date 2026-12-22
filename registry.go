@@ -15,8 +15,8 @@ import (
 	"slices"
 	"time"
 
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
-	schedulercron "github.com/faustbrian/go-scheduler/v3/cron"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
+	schedulercron "github.com/faustbrian/go-scheduler/v4/cron"
 )
 
 var (

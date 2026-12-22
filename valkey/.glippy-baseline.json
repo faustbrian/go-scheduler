@@ -1,0 +1,68 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "2136b33e1537bbbde4c792f81fa9bf046a22185fed7a2cd6a3e521a88aed16d0",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "3de435d711e21005aa35c7bda74b3ed1f9b2a7d1670aa16b005cc1c1f734773c",
+      "count": 8
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "c4b3804418623cb79672782570d1d5ce2530a60693c7978f9a9b7b30248d7bee",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "f40d0c670e989011621ee83eeb0b123d6f39a6ff1fe63682084cde1a00790ca2",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "3de435d711e21005aa35c7bda74b3ed1f9b2a7d1670aa16b005cc1c1f734773c",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "c4b3804418623cb79672782570d1d5ce2530a60693c7978f9a9b7b30248d7bee",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "51532f01f4f4a593b6bf2a3f5da27c75436ca39e7649962d5bbc0f83d4c61581",
+      "count": 4
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "99228e66374af8059f2aafeba41a1c3fbc714061598a8c3c27ddc7a0aaa2717e",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "b651c4aa2d955c5c85ff8c103656edf0d43f5b1c7ab3324cf4879e7549b1ca3f",
+      "count": 1
+    }
+  ]
+}

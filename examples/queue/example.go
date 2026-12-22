@@ -6,9 +6,9 @@ package queueexample
 import (
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	schedulerlease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
-	schedulerqueue "github.com/faustbrian/go-scheduler/v3/adapters/queue"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulerlease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
+	schedulerqueue "github.com/faustbrian/go-scheduler/v4/adapters/queue"
 )
 
 // NewRunner builds a production-shaped runner around application-owned durable

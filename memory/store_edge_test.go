@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 
 func TestStoreRejectsInvalidAcquireArguments(t *testing.T) {

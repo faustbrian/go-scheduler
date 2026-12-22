@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	schedulerlease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
-	"github.com/faustbrian/go-scheduler/v3/adapters/lease/conformance"
-	schedulerpostgres "github.com/faustbrian/go-scheduler/v3/postgres"
+	schedulerlease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
+	"github.com/faustbrian/go-scheduler/v4/adapters/lease/conformance"
+	schedulerpostgres "github.com/faustbrian/go-scheduler/postgres/v4"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

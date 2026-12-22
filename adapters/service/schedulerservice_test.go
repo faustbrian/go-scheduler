@@ -9,10 +9,10 @@ import (
 	"github.com/faustbrian/go-correlation"
 	queuecorrelation "github.com/faustbrian/go-correlation/adapters/queue"
 	schedulecorrelation "github.com/faustbrian/go-correlation/adapters/schedule"
-	"github.com/faustbrian/go-scheduler/v3"
-	schedulerservice "github.com/faustbrian/go-scheduler/v3/adapters/service"
-	"github.com/faustbrian/go-scheduler/v3/memory"
-	"github.com/faustbrian/go-scheduler/v3/schedulertest"
+	"github.com/faustbrian/go-scheduler/v4"
+	schedulerservice "github.com/faustbrian/go-scheduler/adapters/service/v4"
+	"github.com/faustbrian/go-scheduler/v4/memory"
+	"github.com/faustbrian/go-scheduler/v4/schedulertest"
 	"github.com/faustbrian/go-service/v3"
 )
 

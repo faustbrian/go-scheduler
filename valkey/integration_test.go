@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
-	"github.com/faustbrian/go-scheduler/v3/adapters/lease/conformance"
-	schedulervalkey "github.com/faustbrian/go-scheduler/v3/valkey"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
+	"github.com/faustbrian/go-scheduler/v4/adapters/lease/conformance"
+	schedulervalkey "github.com/faustbrian/go-scheduler/valkey/v4"
 	valkeygo "github.com/valkey-io/valkey-go"
 )
 

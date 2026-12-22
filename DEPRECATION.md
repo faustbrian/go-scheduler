@@ -13,6 +13,11 @@ Silent behavior changes, undocumented aliases, and indefinite deprecated code
 are prohibited. Deprecations are checked during compatibility and release
 review.
 
+Version 4 moves the `postgres`, `valkey`, `adapters/idempotency` and
+`adapters/service` packages into nested modules at new import paths without
+forwarding packages; the import-path change ships in the v4 major. See
+[`COMPATIBILITY.md`](COMPATIBILITY.md#scheduler-v4-migration).
+
 Version 3 removed the `idempotency`, `lease`, `queue`, `schedulercli`,
 `schedulerhttp`, `schedulerservice`, and combined `telemetry` packages that v2
 deprecated in favor of the `adapters/*` packages. The removal preceded the

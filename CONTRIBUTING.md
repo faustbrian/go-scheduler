@@ -45,8 +45,12 @@ Direct live tests need reachable services and `POSTGRES_URL` /
 `VALKEY_ADDRESS`; unset variables skip those tests and do not establish
 backend conformance:
 
+`postgres` and `valkey` are nested modules, so run their tests from each
+module directory:
+
 ```bash
-GOWORK=off go test -tags=integration ./postgres ./valkey
+(cd postgres && GOWORK=off go test -tags=integration ./...)
+(cd valkey && GOWORK=off go test -tags=integration ./...)
 ```
 
 `scripts/check.sh` runs the same checks as CI: `go vet`, `go test -race`, the

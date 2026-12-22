@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"time"
 
-	goidempotency "github.com/faustbrian/go-idempotency/v3"
-	scheduler "github.com/faustbrian/go-scheduler/v3"
+	goidempotency "github.com/faustbrian/go-idempotency/v4"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
 )
 
 var (

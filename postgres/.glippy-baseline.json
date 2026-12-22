@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "92ea7ab177baba7ef4eab4995ba0494e4e1243cdb4c2ee1af6da0f9121d0fcf7",
+      "count": 4
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "cab3e03e20d88befa85cfd54224df6d2266ed86d8ac93b895cd6a7dc35660eea",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_edge_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "e169e62e4a35aebadb47673dd63f8b1d5e63026149f929efcc26c26ffc5c9ce7",
+      "count": 9
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "49048b6c72a5216d5cd0b4d99b408e742d485a5be71f276d037fa4a3edf313db",
+      "count": 3
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "store_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "7be88e6bbe0f9da29cee453678518eb3782efa062152396e1dc935cd12290cc7",
+      "count": 4
+    }
+  ]
+}

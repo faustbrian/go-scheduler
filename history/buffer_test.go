@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	"github.com/faustbrian/go-scheduler/v3/history"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	"github.com/faustbrian/go-scheduler/v4/history"
 )
 
 func TestBufferRetainsOnlyBoundedRecentEvents(t *testing.T) {

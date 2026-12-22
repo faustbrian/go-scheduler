@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 
 type clearCacheStore struct {

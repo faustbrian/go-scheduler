@@ -9,8 +9,8 @@ import (
 
 	queuecore "github.com/faustbrian/go-queue/v2/core"
 	queuejob "github.com/faustbrian/go-queue/v2/job"
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	schedulerqueue "github.com/faustbrian/go-scheduler/v3/adapters/queue"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulerqueue "github.com/faustbrian/go-scheduler/v4/adapters/queue"
 	"go.opentelemetry.io/otel/trace"
 )
 

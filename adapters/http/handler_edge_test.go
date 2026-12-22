@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	schedulerhttp "github.com/faustbrian/go-scheduler/v3/adapters/http"
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulerhttp "github.com/faustbrian/go-scheduler/v4/adapters/http"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
 )
 
 type errorStore struct{ recoverErr error }

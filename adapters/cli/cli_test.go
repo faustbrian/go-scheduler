@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	schedulercli "github.com/faustbrian/go-scheduler/v3/adapters/cli"
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulercli "github.com/faustbrian/go-scheduler/v4/adapters/cli"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 
 func TestCLIInspectionCommands(t *testing.T) {

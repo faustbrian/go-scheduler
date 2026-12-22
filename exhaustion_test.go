@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	"github.com/faustbrian/go-scheduler/v3/memory"
-	"github.com/faustbrian/go-scheduler/v3/schedulertest"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	"github.com/faustbrian/go-scheduler/v4/memory"
+	"github.com/faustbrian/go-scheduler/v4/schedulertest"
 )
 
 func exhaustedRegistry(t *testing.T, policy scheduler.MissedRunPolicy, jitter time.Duration) *scheduler.Registry {

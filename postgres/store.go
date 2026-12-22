@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

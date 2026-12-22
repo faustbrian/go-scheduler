@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	schedulercron "github.com/faustbrian/go-scheduler/v3/cron"
+	schedulercron "github.com/faustbrian/go-scheduler/v4/cron"
 )
 
 func TestCompileCalculatesInExplicitTimezone(t *testing.T) {

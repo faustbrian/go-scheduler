@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	schedulerotel "github.com/faustbrian/go-scheduler/v3/adapters/otel"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulerotel "github.com/faustbrian/go-scheduler/v4/adapters/otel"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 	gotelemetry "github.com/faustbrian/go-telemetry/v4"
 	"github.com/faustbrian/go-telemetry/v4/testtelemetry"
 	"go.opentelemetry.io/otel/attribute"
@@ -90,7 +90,7 @@ func TestTelemetryRuntimeExportsSchedulerLifecycles(t *testing.T) {
 				t.Fatalf("spans = %d, want superseded, failed and succeeded", len(got))
 			}
 			for _, span := range got {
-				if span.Name != "scheduler.execute" || span.InstrumentationScope.Name != "github.com/faustbrian/go-scheduler/v3" || span.SpanKind != trace.SpanKindInternal {
+				if span.Name != "scheduler.execute" || span.InstrumentationScope.Name != "github.com/faustbrian/go-scheduler/v4" || span.SpanKind != trace.SpanKindInternal {
 					t.Fatalf("span identity = %+v", span)
 				}
 				if !span.Parent.Equal(parent) || span.SpanContext.TraceID() != parent.TraceID() {
@@ -240,7 +240,7 @@ func (exporter *schedulerMetricExporter) Export(_ context.Context, data *metricd
 	exporter.points = nil
 	exporter.resource = attribute.NewSet(data.Resource.Attributes()...)
 	for _, scope := range data.ScopeMetrics {
-		if scope.Scope.Name != "github.com/faustbrian/go-scheduler/v3" {
+		if scope.Scope.Name != "github.com/faustbrian/go-scheduler/v4" {
 			exporter.invalid = true
 		}
 		for _, metric := range scope.Metrics {
