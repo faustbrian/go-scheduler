@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/faustbrian/go-idempotency/v4 v4.0.0
-	github.com/faustbrian/go-scheduler/v4 v4.0.0-20261222022729-5c71ffbb22aa
+	github.com/faustbrian/go-scheduler/v4 v4.0.0
 )
 
 require (
