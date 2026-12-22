@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
 	robfigcron "github.com/robfig/cron/v3"
 )
 

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/faustbrian/go-scheduler/v3/schedulertest"
+	"github.com/faustbrian/go-scheduler/v4/schedulertest"
 )
 
 func TestFakeClockAdvancesOnlyDueTimers(t *testing.T) {

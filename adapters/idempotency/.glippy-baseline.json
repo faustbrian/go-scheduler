@@ -1,0 +1,40 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "context/no-background",
+      "path": "executor.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "782cf2c38e85b08793e9147c8b30d65f1a53ad7e6a4a894841a60e558a6cd596",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "executor_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "0360c017b6f4c67d217ed563a46a6f21bb29591303cd3ccbfc4bbb51fdba4971",
+      "count": 3
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "executor_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "1390eb79141f5e02ac29490e6c07c8199470920d5536c8322aa43c8ddba42eae",
+      "count": 2
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "executor_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "390e33a1b36ae31a5e1936ffed8a420201f846e053837bbb81c77f0a638c83d9",
+      "count": 2
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "executor_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "ab702d1729e1acbcacd323aec485f37a7aeff7f0d088a09202a2fc15d368af0f",
+      "count": 2
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"sync"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
 )
 
 // MaxCapacity is the largest supported in-memory event history.

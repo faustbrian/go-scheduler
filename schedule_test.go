@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
 )
 
 func TestNewScheduleValidatesIdentityAndPolicy(t *testing.T) {
@@ -81,12 +81,12 @@ func TestScheduleOptionsProduceStableIdentity(t *testing.T) {
 	}
 }
 
-func TestLaravelMutexOptionsUseCompatibleDefaultsAndMinutes(t *testing.T) {
+func TestLaravelMutexOptionsUseCompatibleDefaults(t *testing.T) {
 	t.Parallel()
 
 	defaultOverlap, err := scheduler.NewSchedule(
 		"default-overlap", "task", scheduler.EveryMinute(),
-		scheduler.WithoutOverlapping(), //nolint:staticcheck // Covers the deprecated minutes form until v4.
+		scheduler.WithoutOverlappingFor(scheduler.DefaultOverlapTTL),
 	)
 	if err != nil {
 		t.Fatalf("NewSchedule(default overlap) error = %v", err)
@@ -98,7 +98,7 @@ func TestLaravelMutexOptionsUseCompatibleDefaultsAndMinutes(t *testing.T) {
 
 	tenMinuteOverlap, err := scheduler.NewSchedule(
 		"ten-minute-overlap", "task", scheduler.EveryMinute(),
-		scheduler.WithoutOverlapping(10), //nolint:staticcheck // Covers the deprecated minutes form until v4.
+		scheduler.WithoutOverlappingFor(10*time.Minute),
 	)
 	if err != nil {
 		t.Fatalf("NewSchedule(ten-minute overlap) error = %v", err)
@@ -120,61 +120,13 @@ func TestLaravelMutexOptionsUseCompatibleDefaultsAndMinutes(t *testing.T) {
 
 	combined, err := scheduler.NewSchedule(
 		"combined", "task", scheduler.EveryMinute(),
-		scheduler.WithoutOverlapping(10), scheduler.OnOneServer(), //nolint:staticcheck // Covers the deprecated minutes form until v4.
+		scheduler.WithoutOverlappingFor(10*time.Minute), scheduler.OnOneServer(),
 	)
 	if err != nil {
 		t.Fatalf("NewSchedule(combined) error = %v", err)
 	}
 	if combined.OverlapTTL != 10*time.Minute || combined.OneServerTTL != scheduler.DefaultOneServerTTL {
 		t.Fatalf("combined TTLs = overlap %v, one-server %v", combined.OverlapTTL, combined.OneServerTTL)
-	}
-}
-
-func TestWithoutOverlappingRejectsInvalidExpirationMinutes(t *testing.T) {
-	t.Parallel()
-
-	for name, option := range map[string]scheduler.Option{
-		"zero":     scheduler.WithoutOverlapping(0),    //nolint:staticcheck // Covers the deprecated minutes form until v4.
-		"negative": scheduler.WithoutOverlapping(-1),   //nolint:staticcheck // Covers the deprecated minutes form until v4.
-		"multiple": scheduler.WithoutOverlapping(1, 2), //nolint:staticcheck // Covers the deprecated minutes form until v4.
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			_, err := scheduler.NewSchedule("overlap-"+name, "task", scheduler.EveryMinute(), option)
-			if !errors.Is(err, scheduler.ErrInvalidDuration) {
-				t.Fatalf("NewSchedule() error = %v, want ErrInvalidDuration", err)
-			}
-		})
-	}
-}
-
-func TestWithoutOverlappingValidatesDurationBoundaries(t *testing.T) {
-	t.Parallel()
-
-	const maximumDurationMinutes = int64((1<<63 - 1) / time.Minute)
-	for name, minutes := range map[string]int{
-		"one":     1,
-		"maximum": int(maximumDurationMinutes),
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-
-			schedule, err := scheduler.NewSchedule(
-				"overlap-"+name, "task", scheduler.EveryMinute(),
-				scheduler.WithoutOverlapping(minutes), //nolint:staticcheck // Covers the deprecated minutes form until v4.
-			)
-			if err != nil || schedule.OverlapTTL != time.Duration(minutes)*time.Minute {
-				t.Fatalf("NewSchedule() = %v, %v", schedule.OverlapTTL, err)
-			}
-		})
-	}
-	_, err := scheduler.NewSchedule(
-		"overlap-too-large", "task", scheduler.EveryMinute(),
-		scheduler.WithoutOverlapping(int(maximumDurationMinutes+1)), //nolint:staticcheck // Covers the deprecated minutes form until v4.
-	)
-	if !errors.Is(err, scheduler.ErrInvalidDuration) {
-		t.Fatalf("NewSchedule(too large) error = %v, want ErrInvalidDuration", err)
 	}
 }
 

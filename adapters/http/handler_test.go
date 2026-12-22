@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	schedulerhttp "github.com/faustbrian/go-scheduler/v3/adapters/http"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulerhttp "github.com/faustbrian/go-scheduler/v4/adapters/http"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 
 func TestHandlerListsSchedulesAndCalculatesRuns(t *testing.T) {

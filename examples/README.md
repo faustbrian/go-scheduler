@@ -17,7 +17,7 @@
 Run the released process-local example without cloning the repository:
 
 ```sh
-go run github.com/faustbrian/go-scheduler/v3/examples/basic@v3.0.0
+go run github.com/faustbrian/go-scheduler/v4/examples/basic@v4.0.0
 ```
 
 From a source checkout, run `go run ./examples/basic`. The process waits for
@@ -27,12 +27,14 @@ The distributed singleton example is a bounded contention rehearsal. Apply
 `postgres.SchemaMigration()` before selecting PostgreSQL, or provide Valkey 9
 with `maxmemory-policy noeviction`:
 
-```sh
-SCHEDULER_LEASE_BACKEND=postgres POSTGRES_URL='<dsn>' \
-  go run ./examples/distributed-singleton
+The example is its own module, so run it from its directory:
 
-SCHEDULER_LEASE_BACKEND=valkey VALKEY_ADDRESS='<host:port>' \
-  go run ./examples/distributed-singleton
+```sh
+(cd examples/distributed-singleton && \
+  SCHEDULER_LEASE_BACKEND=postgres POSTGRES_URL='<dsn>' go run .)
+
+(cd examples/distributed-singleton && \
+  SCHEDULER_LEASE_BACKEND=valkey VALKEY_ADDRESS='<host:port>' go run .)
 ```
 
 Each successful run prints one winning owner after two contenders dispatch one

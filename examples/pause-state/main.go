@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 
 type executor func(context.Context, scheduler.Context) error

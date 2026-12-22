@@ -5,9 +5,9 @@ import (
 	"fmt"
 
 	"github.com/faustbrian/go-correlation"
-	"github.com/faustbrian/go-scheduler/v3"
-	schedulerservice "github.com/faustbrian/go-scheduler/v3/adapters/service"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	schedulerservice "github.com/faustbrian/go-scheduler/adapters/service/v4"
+	"github.com/faustbrian/go-scheduler/v4"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 
 func ExampleNew() {

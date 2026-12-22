@@ -16,10 +16,10 @@ import (
 	"syscall"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	schedulerlease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
-	schedulerpostgres "github.com/faustbrian/go-scheduler/v3/postgres"
-	schedulervalkey "github.com/faustbrian/go-scheduler/v3/valkey"
+	schedulerpostgres "github.com/faustbrian/go-scheduler/postgres/v4"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulerlease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
+	schedulervalkey "github.com/faustbrian/go-scheduler/valkey/v4"
 	"github.com/jackc/pgx/v5/pgxpool"
 	valkeygo "github.com/valkey-io/valkey-go"
 )

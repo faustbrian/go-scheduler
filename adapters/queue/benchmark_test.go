@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
-	schedulerqueue "github.com/faustbrian/go-scheduler/v3/adapters/queue"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
+	schedulerqueue "github.com/faustbrian/go-scheduler/v4/adapters/queue"
 )
 
 // BenchmarkDispatchEnvelope measures JSON dispatch of one prebuilt parameterized

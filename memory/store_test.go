@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/faustbrian/go-scheduler/v3/adapters/lease/conformance"
-	"github.com/faustbrian/go-scheduler/v3/memory"
+	"github.com/faustbrian/go-scheduler/v4/adapters/lease/conformance"
+	"github.com/faustbrian/go-scheduler/v4/memory"
 )
 
 func TestConformance(t *testing.T) {

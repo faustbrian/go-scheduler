@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	scheduler "github.com/faustbrian/go-scheduler/v3"
+	scheduler "github.com/faustbrian/go-scheduler/v4"
 	gotelemetry "github.com/faustbrian/go-telemetry/v4"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -19,7 +19,7 @@ import (
 
 // The scope follows the module major; changing it splits dashboards, alerts
 // and trace queries keyed on the previous scope, so it changes only with one.
-const scopeName = "github.com/faustbrian/go-scheduler/v3"
+const scopeName = "github.com/faustbrian/go-scheduler/v4"
 
 // ErrInvalidConfiguration reports missing OpenTelemetry providers.
 var ErrInvalidConfiguration = errors.New("scheduler otel: providers are required")

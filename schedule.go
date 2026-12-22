@@ -556,34 +556,6 @@ func WithoutOverlappingFor(ttl time.Duration) Option {
 	return WithoutOverlap(OverlapSkip, ttl)
 }
 
-// WithoutOverlapping skips an overlapping occurrence. The optional expiration
-// is expressed in minutes and defaults to Laravel's 1,440-minute mutex TTL.
-//
-// Deprecated: The int-minutes form is untyped, cannot express sub-minute
-// durations, and rejects extra arguments only when NewSchedule runs. Use
-// WithoutOverlappingFor with a time.Duration instead: pass DefaultOverlapTTL for
-// the default or n*time.Minute for an explicit expiry. WithoutOverlapping is
-// removed in v4.
-func WithoutOverlapping(minutes ...int) Option {
-	return func(schedule *Schedule) error {
-		if len(minutes) > 1 {
-			return fmt.Errorf("scheduler: overlap lease: %w", ErrInvalidDuration)
-		}
-		ttl := DefaultOverlapTTL
-		if len(minutes) == 1 {
-			const maximumDurationMinutes = int64((1<<63 - 1) / time.Minute)
-			if minutes[0] < 1 {
-				return fmt.Errorf("scheduler: overlap lease: %w", ErrInvalidDuration)
-			}
-			if int64(minutes[0]) > maximumDurationMinutes {
-				return fmt.Errorf("scheduler: overlap lease: %w", ErrInvalidDuration)
-			}
-			ttl = time.Duration(minutes[0]) * time.Minute
-		}
-		return WithoutOverlap(OverlapSkip, ttl)(schedule)
-	}
-}
-
 // WithRunTimeout sets the execution deadline observed by the runner.
 func WithRunTimeout(timeout time.Duration) Option {
 	return func(schedule *Schedule) error {

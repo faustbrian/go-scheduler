@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/faustbrian/go-scheduler/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/faustbrian/go-scheduler/actions/workflows/ci.yml)
 [![Documentation](https://img.shields.io/badge/docs-adoption_and_API-blue)](docs/index.md)
-[![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-scheduler/v3.svg)](https://pkg.go.dev/github.com/faustbrian/go-scheduler/v3)
+[![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-scheduler/v4.svg)](https://pkg.go.dev/github.com/faustbrian/go-scheduler/v4)
 [![Release](https://img.shields.io/github/v/release/faustbrian/go-scheduler?sort=semver)](https://github.com/faustbrian/go-scheduler/releases)
 [![Go](https://img.shields.io/badge/go-1.27.0-00ADD8?logo=go)](https://go.dev/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -11,15 +11,17 @@
 on Kubernetes. Multiple scheduler replicas coordinate through fenced leases,
 while durable business work is dispatched to `queue` workers.
 
-The module follows stable v3 compatibility. It does not claim exactly-once execution: leases reduce
+The module follows stable v4 compatibility. It does not claim exactly-once execution: leases reduce
 duplicate dispatch, and jobs must remain idempotent.
 
 ## Adoption entry points
 
-The root module is `github.com/faustbrian/go-scheduler/v3` (stable).
-It requires Go 1.27.0. Pin the published `v3.1.1` root tag
-with `go get github.com/faustbrian/go-scheduler/v3@v3.1.1`.
-Root subpackages share this module; they need no separate installation.
+The root module is `github.com/faustbrian/go-scheduler/v4` (stable).
+It requires Go 1.27.0. Pin the published `v4.0.0` root tag
+with `go get github.com/faustbrian/go-scheduler/v4@v4.0.0`.
+Root subpackages share this module. The PostgreSQL and Valkey backends,
+`adapters/idempotency` and `adapters/service` are nested modules with their
+own `go get`; see the [v4 migration guide](COMPATIBILITY.md#scheduler-v4-migration).
 
 Start with the [documentation map](docs/index.md) for package selection,
 examples, operational constraints, and contributor references.
@@ -33,12 +35,17 @@ examples, operational constraints, and contributor references.
 ## Installation
 
 ```sh
-go get github.com/faustbrian/go-scheduler/v3@v3.1.1
+go get github.com/faustbrian/go-scheduler/v4@v4.0.0
+# only for the backends and adapters you use:
+go get github.com/faustbrian/go-scheduler/postgres/v4@v4.0.0
+go get github.com/faustbrian/go-scheduler/valkey/v4@v4.0.0
+go get github.com/faustbrian/go-scheduler/adapters/idempotency/v4@v4.0.0
+go get github.com/faustbrian/go-scheduler/adapters/service/v4@v4.0.0
 ```
 
-All packages in this repository share that module version. PostgreSQL, Valkey,
-queue, service-lifecycle, HTTP, CLI, and telemetry integrations remain explicit
-imports; installing the module does not start workers or register globals.
+The root module carries no database or Valkey driver. Queue, HTTP, CLI, and
+telemetry integrations remain explicit imports of the root module; installing
+a module does not start workers or register globals.
 
 ## Five-minute quickstart
 
@@ -46,7 +53,7 @@ Run the complete process-local example and stop it with `Ctrl-C` after an
 occurrence:
 
 ```sh
-go run github.com/faustbrian/go-scheduler/v3/examples/basic@v3.0.0
+go run github.com/faustbrian/go-scheduler/v4/examples/basic@v4.0.0
 ```
 
 The production-shaped construction path for a multi-replica service is:
@@ -185,11 +192,11 @@ boundary they adapt:
 | cron parsing only | `cron` | compiles explicit expressions; callers bound direct input; starts no runner |
 | lease contract | `adapters/lease` | defines fenced ownership without selecting storage |
 | local deterministic coordination | `memory` | process-local state; not restart durable |
-| shared PostgreSQL coordination | `postgres` | caller applies migrations and owns the pool |
-| shared Valkey coordination | `valkey` | caller owns a Valkey 9 client and namespace |
+| shared PostgreSQL coordination | `postgres` (nested module `postgres/v4`) | caller applies migrations and owns the pool |
+| shared Valkey coordination | `valkey` (nested module `valkey/v4`) | caller owns a Valkey 9 client and namespace |
 | durable job dispatch | `adapters/queue` | adapts a caller-owned `go-queue` backend |
-| dispatch idempotency | `adapters/idempotency` | adapts a caller-owned idempotency store |
-| service lifecycle | `adapters/service` | adds runner and drain order to a `go-service` plan |
+| dispatch idempotency | `adapters/idempotency` (nested module `adapters/idempotency/v4`) | adapts a caller-owned idempotency store |
+| service lifecycle | `adapters/service` (nested module `adapters/service/v4`) | adds runner and drain order to a `go-service` plan |
 | HTTP administration | `adapters/http` | exposes inspection and recovery behind caller authentication |
 | CLI administration | `adapters/cli` | writes inspection/control output through caller-owned streams |
 | observations | `history`, `adapters/slog`, `adapters/otel` | retains bounded events or emits through caller facilities |
@@ -222,10 +229,11 @@ Kubernetes, operations, security, compatibility, and troubleshooting.
 
 ## Development
 
-`GOWORK=off go test ./...` runs standalone untagged tests and fuzz seeds.
-`scripts/check.sh` runs the same checks as CI, with the `integration` tag. The
-live PostgreSQL and Valkey tests skip unless `POSTGRES_URL` and `VALKEY_ADDRESS`
-are set; CI provides both. See [CONTRIBUTING.md](CONTRIBUTING.md#verification)
+`scripts/check.sh test` runs the tests of every module in the repository, the
+root and the nested backend and adapter modules, with the `integration` tag;
+`scripts/check.sh` runs the same checks as CI. The live PostgreSQL and Valkey
+tests skip unless `POSTGRES_URL` and `VALKEY_ADDRESS` are set; CI provides
+both. See [CONTRIBUTING.md](CONTRIBUTING.md#verification)
 for live-service variables and focused active fuzzing.
 
 ## Project resources

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
 )
 
 // Harness supplies a store and controllable backend time to conformance tests.

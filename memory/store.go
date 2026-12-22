@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	lease "github.com/faustbrian/go-scheduler/v3/adapters/lease"
+	lease "github.com/faustbrian/go-scheduler/v4/adapters/lease"
 )
 
 // Store keeps leases and per-key counters under one mutex. Use New; the zero
