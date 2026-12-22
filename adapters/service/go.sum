@@ -8,6 +8,8 @@ github.com/faustbrian/go-correlation v1.1.4 h1:cAYGAZuIasisU8jZH1JvilcwpiBD+ki/D
 github.com/faustbrian/go-correlation v1.1.4/go.mod h1:56hgHguetfhbXDTxsyklWmZf9mvwxBLbxiK0UMqThtU=
 github.com/faustbrian/go-identifier/v2 v2.0.1 h1:gWT88AWMpHzjAG3r9qDDwQyQUvYi0WSV/Ppv5PsUq/g=
 github.com/faustbrian/go-identifier/v2 v2.0.1/go.mod h1:Js70Ed9P2OFoP6fWMgJvzPb29O+sauJo687HIMK/ApU=
+github.com/faustbrian/go-scheduler/v4 v4.0.0-20261222022729-5c71ffbb22aa h1:HiIbHKP4nZMvHsDM+1xuZpfEE1aEtBI6uymwXDu+GoI=
+github.com/faustbrian/go-scheduler/v4 v4.0.0-20261222022729-5c71ffbb22aa/go.mod h1:ZcfojN7/IO1BWZ1SntOJ/oRCOo+eu1aXgpr3xBIzXzc=
 github.com/faustbrian/go-service/v3 v3.4.0 h1:mORCwRPSNthyOFvt5fwPVyOH/3b1/XewNWyDQ63GwsU=
 github.com/faustbrian/go-service/v3 v3.4.0/go.mod h1:haleMovKlfM07XwMpJpB/iSaOWZWDFz5tp0EIK5I51U=
 github.com/faustbrian/go-telemetry/v4 v4.3.1 h1:uWT8TjP9rNJRKGbbiIbMJ47qUy9DjDcCtG5ETDqfkAw=

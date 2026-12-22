@@ -9,6 +9,8 @@ github.com/faustbrian/go-idempotency/v4 v4.0.0 h1:sNK4eJJKhv0Mr5pFMgpzb1jbjDZt8P
 github.com/faustbrian/go-idempotency/v4 v4.0.0/go.mod h1:oa3dHRUdHHueXgyWv7RHHyYdjkOt54nlsSL1kgQraks=
 github.com/faustbrian/go-migrations/v5 v5.0.0 h1:0eY0tapq+r4X+iCm4STty4Oz3wY669NLRh7ZvR9r0sM=
 github.com/faustbrian/go-migrations/v5 v5.0.0/go.mod h1:v00FVN10yRBkMTZSD1rDkRGBFRokx6BbmMNTBKVV66Q=
+github.com/faustbrian/go-scheduler/v4 v4.0.0-20261222022729-5c71ffbb22aa h1:HiIbHKP4nZMvHsDM+1xuZpfEE1aEtBI6uymwXDu+GoI=
+github.com/faustbrian/go-scheduler/v4 v4.0.0-20261222022729-5c71ffbb22aa/go.mod h1:ZcfojN7/IO1BWZ1SntOJ/oRCOo+eu1aXgpr3xBIzXzc=
 github.com/faustbrian/go-telemetry/v4 v4.3.1 h1:uWT8TjP9rNJRKGbbiIbMJ47qUy9DjDcCtG5ETDqfkAw=
 github.com/faustbrian/go-telemetry/v4 v4.3.1/go.mod h1:KTd2wRKubANMY6WCSLK5Z+O+CADaSY8e3bX3r+Pw1tg=
 github.com/go-logr/logr v1.4.4 h1:tG4xh9yMsRCAiodLVTxyrkzSZ9+o0L1Kg/+cPVcbP/8=
